@@ -3,6 +3,22 @@
 All notable changes to `addonova` are documented here.
 
 
+## [1.0.9]
+
+### Fixed
+
+- Fixed a native crash (`ADDONOVA_BUNDLER_SERVICE_FAILED`, exit code
+  `3221225477` / `0xC0000005`) that aborted `addonova dev`. Source maps default
+  to on in development, and the bundled Guchho linker could record a source
+  mapping against an empty line-offset table and index out of bounds. The pinned
+  `guchho` dependency is bumped to `1.0.10`, which skips such mappings instead of
+  dereferencing a null pointer.
+
+### Changed
+
+- Updated the pinned `guchho` dependency from `1.0.9` to `1.0.10`.
+
+
 ## [1.0.8]
 
 ### Added
