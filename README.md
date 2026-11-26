@@ -44,7 +44,7 @@ Some npm versions ask for approval before running Guchho's install script.
 Scaffold a new project with a bundled template:
 
 ```bash
-npx addonova init my-extension
+npx addonova@latest init my-extension
 cd my-extension
 npm install
 npm run dev
