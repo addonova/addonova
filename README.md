@@ -36,7 +36,7 @@ Requirements:
 
 - Node.js 20 or newer.
 
-Addonova depends on the published `guchho@1.0.9` bundler and its native binary.
+Addonova depends on the published `guchho@1.1.0` bundler and its native binary.
 Some npm versions ask for approval before running Guchho's install script.
 
 ## Project setup
@@ -726,7 +726,7 @@ npx addonova doctor --json
 
 ## Bundler integration
 
-Addonova targets the published `guchho@1.0.9` Node.js API through a dedicated
+Addonova targets the published `guchho@1.1.0` Node.js API through a dedicated
 adapter behind an Addonova-owned interface. The adapter maps inputs to Guchho
 build options without inventing unsupported APIs.
 
@@ -740,10 +740,10 @@ Important integration details:
   by Guchho.
 - Guchho does not generate `manifest.json`; Addonova writes it after the asset
   build.
-- Guchho 1.0.9 declares `Plugin.transform` but does not run it. Addonova bridges
-  transforms through Guchho's `load` hook.
-- `PluginContext.resolve` is not usable in this version. Addonova does not expose
-  it.
+- Guchho 1.1.0 runs `Plugin.transform` after loading and before parsing;
+  Addonova still bridges its own transforms through a `load` hook.
+- `PluginContext.resolve` is available in this version, but Addonova does not
+  expose it through its plugin API.
 - `PluginContext.emitFile` supports assets only. Addonova does not expose it.
 - `watch()` is request-driven, so Addonova uses `chokidar` and calls
   `context.rebuild()`.
@@ -799,10 +799,9 @@ Rules:
   pretend to support Guchho hooks such as `resolveId`, `load`, `emitFile`, or a
   full Rollup plugin API.
 
-Because Guchho 1.0.9 does not execute `Plugin.transform` directly, each Addonova
-plugin transform is bridged through a Guchho `load` hook. This is an
-implementation detail, not a guarantee that arbitrary Guchho plugins are
-compatible.
+Addonova bridges each plugin transform through a Guchho `load` hook rather than
+registering a Guchho `Plugin.transform` directly. This is an implementation
+detail, not a guarantee that arbitrary Guchho plugins are compatible.
 
 ## Hooks and modules
 
@@ -990,9 +989,8 @@ and UI helpers, i18n helpers, and a fake browser with a Vitest plugin. See the
   not sandboxed.
 - Unsupported manifest fields are preserved and diagnosed; Addonova does not
   convert them automatically.
-- Guchho 1.0.9 has upstream limitations around plugin `transform`, `resolve`,
-  `emitFile`, and optional platform packages. Addonova works around the
-  transform and watch limitations and does not expose unsupported hooks.
+- Guchho 1.1.0 still limits `PluginContext.emitFile` to assets and keeps
+  rebuilds request-driven; Addonova does not expose unsupported hooks.
 - Manifest validation checks structure, referenced files, and localized
   `__MSG_` fields, not full store policy compliance. Localization checks cover
   manifest values, not `__MSG_` usage inside extension scripts or styles.
