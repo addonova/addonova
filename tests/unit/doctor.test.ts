@@ -104,7 +104,7 @@ function createOptions(
     nodeVersion: '22.11.0',
     nodeRange: '>=20',
     packageManager: 'npm',
-    guchhoVersion: '1.0.9',
+    guchhoVersion: '1.1.0',
     findBrowser: () => '/usr/bin/chrome',
     browserApiInstalled: true,
     ...overrides,
