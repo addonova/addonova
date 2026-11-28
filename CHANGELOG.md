@@ -3,7 +3,14 @@
 All notable changes to `addonova` are documented here.
 
 
-## [1.0.9]
+## [Unreleased]
+
+### Changed
+
+- Updated the pinned `guchho` dependency to `1.1.0`.
+- Added a scoped npm override so `@guchho/test@0.0.2` satisfies Guchho's stale
+  optional peer range without disabling peer checks globally.
+
 
 ### Fixed
 
