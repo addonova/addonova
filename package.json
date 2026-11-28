@@ -32,10 +32,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",
+    "dev:playground": "cd playground && npm run dev",
     "clean": "remove-item dist --recursive --force",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "guchho-test run",
-    "test:watch": "guchho-test watch"
+    "test": "guchho run",
+    "test:watch": "guchho test watch"
   },
   "keywords": [
     "browser-extension",
