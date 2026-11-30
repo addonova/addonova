@@ -17,7 +17,8 @@ Identity helper that preserves the literal type for editor completion.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   manifest: { name: 'My Extension', version: '1.0.0' },
 });
 ```

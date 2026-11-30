@@ -61,129 +61,37 @@ export interface BuildProjectOptions {
   transforms?: readonly BundlerTransform[];
 }
 
+export const BUILD_CONCURRENCY = 2;
+
+interface TargetBundleBuild {
+  readonly browser: ResolvedBrowser;
+  readonly outdir: string;
+  readonly result: BundlerBuildResult;
+}
+
 export async function buildProject(
   config: ResolvedConfig,
   options: BuildProjectOptions = {},
 ): Promise<readonly ProjectBuildResult[]> {
   const adapter = options.adapter ?? guchhoAdapter;
-  const pluginManager = createPluginManager(config.plugins);
+  const lifecyclePluginManager = createPluginManager(config.plugins);
   const hookManager = createHookManager(config.hookRegistrations);
-  const transforms = [
-    ...pluginManager.transforms,
-    ...(options.transforms ?? []),
-  ];
-  const reports: ProjectBuildResult[] = [];
   let started = false;
 
   try {
-    await pluginManager.buildStart();
+    await lifecyclePluginManager.buildStart();
     started = true;
 
-    for (const browser of config.browsers) {
-      const outdir = getOutputDirectory(
-        config.outdir,
-        browser,
-        config.browsers,
-      );
-      const result = mergePluginDiagnostics(
-        await adapter.build(
-          toBundlerBuildInput(config, browser, outdir, transforms),
-        ),
-        pluginManager.takeDiagnostics(),
-      );
-      const publicCopy = result.success
-        ? copyPublicDirectory(config.publicDir, outdir)
-        : { copied: [], warnings: [] };
-      const resolvedManifest = result.success
-        ? resolveManifestObject(config.manifest, browser, {
-            mode: config.mode,
-            command: 'build',
-            defaults: config.manifestDefaults,
-          })
-        : null;
-      const locales =
-        result.success && resolvedManifest !== null
-          ? collectLocales({
-              root: config.root,
-              srcDir: config.srcDir ?? 'src',
-              publicDir: config.publicDir,
-              defaultLocale: getManifestDefaultLocale(resolvedManifest),
-            })
-          : null;
-      const assets: GeneratedAsset[] = [];
+    const bundles = await mapWithConcurrency(
+      config.browsers,
+      BUILD_CONCURRENCY,
+      (browser) =>
+        runBundleStage(config, browser, adapter, options.transforms),
+    );
+    const reports: ProjectBuildResult[] = [];
 
-      if (result.success) {
-        await hookManager.run('build:publicAssets', {
-          config,
-          browser,
-          outdir,
-          assets,
-        });
-
-        if (locales !== null) {
-          assets.push(...locales.files);
-        }
-
-        writeGeneratedAssets(outdir, assets);
-      }
-
-      let builtManifest = result.success
-        ? buildManifest(config.manifest, browser, {
-            outdir,
-            checkFiles: true,
-            mode: config.mode,
-            command: 'build',
-            defaults: config.manifestDefaults,
-            entrypoints: config.entrypoints,
-            convertManifest: config.convertManifest,
-            iconDir: outdir,
-            svgIcons: {
-              enabled: config.icons.convertSvg,
-              sizes: config.icons.sizes,
-            },
-            contentScriptCss: collectContentScriptCss({
-              config,
-              browser: browser.target,
-              outdir,
-              metafile: result.metafile,
-            }),
-            locales: locales ?? undefined,
-          })
-        : null;
-
-      if (builtManifest !== null) {
-        const diagnostics = [...builtManifest.diagnostics];
-
-        await hookManager.run('build:manifestGenerated', {
-          config,
-          browser,
-          manifest: builtManifest.manifest,
-          diagnostics,
-        });
-
-        builtManifest = {
-          manifest: builtManifest.manifest,
-          diagnostics,
-          hasErrors: diagnostics.some(
-            (diagnostic) => diagnostic.severity === 'error',
-          ),
-        };
-      }
-
-      const manifestPath =
-        builtManifest !== null && !builtManifest.hasErrors
-          ? writeManifest(outdir, builtManifest.manifest)
-          : null;
-
-      reports.push({
-        browser,
-        outdir,
-        result,
-        publicWarnings: publicCopy.warnings,
-        manifest: builtManifest?.manifest ?? null,
-        manifestPath,
-        manifestDiagnostics: builtManifest?.diagnostics ?? [],
-      });
+    for (const bundle of bundles) {
+      reports.push(await runFinalizeStage(config, bundle, hookManager));
     }
 
     await hookManager.run('build:done', { config, reports });
@@ -192,7 +100,7 @@ export async function buildProject(
   } finally {
     try {
       if (started) {
-        await pluginManager.buildEnd();
+        await lifecyclePluginManager.buildEnd();
       }
     } finally {
       if (options.dispose ?? true) {
@@ -200,6 +108,171 @@ export async function buildProject(
       }
     }
   }
+}
+
+async function runBundleStage(
+  config: ResolvedConfig,
+  browser: ResolvedBrowser,
+  adapter: BundlerAdapter,
+  extraTransforms: readonly BundlerTransform[] | undefined,
+): Promise<TargetBundleBuild> {
+  const pluginManager = createPluginManager(config.plugins);
+  const outdir = getOutputDirectory(
+    config.outdir,
+    browser,
+    config.browsers,
+  );
+  const transforms = [
+    ...pluginManager.transforms,
+    ...(extraTransforms ?? []),
+  ];
+  const result = mergePluginDiagnostics(
+    await adapter.build(
+      toBundlerBuildInput(config, browser, outdir, transforms),
+    ),
+    pluginManager.takeDiagnostics(),
+  );
+
+  return { browser, outdir, result };
+}
+
+async function runFinalizeStage(
+  config: ResolvedConfig,
+  bundle: TargetBundleBuild,
+  hookManager: ReturnType<typeof createHookManager>,
+): Promise<ProjectBuildResult> {
+  const { browser, outdir, result } = bundle;
+  const publicCopy = result.success
+    ? copyPublicDirectory(config.publicDir, outdir)
+    : { copied: [], warnings: [] };
+  const resolvedManifest = result.success
+    ? resolveManifestObject(config.manifest, browser, {
+        mode: config.mode,
+        command: 'build',
+        defaults: config.manifestDefaults,
+      })
+    : null;
+  const locales =
+    result.success && resolvedManifest !== null
+      ? collectLocales({
+          root: config.root,
+          srcDir: config.srcDir ?? 'src',
+          publicDir: config.publicDir,
+          defaultLocale: getManifestDefaultLocale(resolvedManifest),
+        })
+      : null;
+  const assets: GeneratedAsset[] = [];
+
+  if (result.success) {
+    await hookManager.run('build:publicAssets', {
+      config,
+      browser,
+      outdir,
+      assets,
+    });
+
+    if (locales !== null) {
+      assets.push(...locales.files);
+    }
+
+    writeGeneratedAssets(outdir, assets);
+  }
+
+  let builtManifest = result.success
+    ? buildManifest(config.manifest, browser, {
+        outdir,
+        checkFiles: true,
+        mode: config.mode,
+        command: 'build',
+        defaults: config.manifestDefaults,
+        entrypoints: config.entrypoints,
+        convertManifest: config.convertManifest,
+        iconDir: outdir,
+        svgIcons: {
+          enabled: config.icons.convertSvg,
+          sizes: config.icons.sizes,
+        },
+        contentScriptCss: collectContentScriptCss({
+          config,
+          browser: browser.target,
+          outdir,
+          metafile: result.metafile,
+        }),
+        locales: locales ?? undefined,
+      })
+    : null;
+
+  if (builtManifest !== null) {
+    const diagnostics = [...builtManifest.diagnostics];
+
+    await hookManager.run('build:manifestGenerated', {
+      config,
+      browser,
+      manifest: builtManifest.manifest,
+      diagnostics,
+    });
+
+    builtManifest = {
+      manifest: builtManifest.manifest,
+      diagnostics,
+      hasErrors: diagnostics.some(
+        (diagnostic) => diagnostic.severity === 'error',
+      ),
+    };
+  }
+
+  const manifestPath =
+    builtManifest !== null && !builtManifest.hasErrors
+      ? writeManifest(outdir, builtManifest.manifest)
+      : null;
+
+  return {
+    browser,
+    outdir,
+    result,
+    publicWarnings: publicCopy.warnings,
+    manifest: builtManifest?.manifest ?? null,
+    manifestPath,
+    manifestDiagnostics: builtManifest?.diagnostics ?? [],
+  };
+}
+
+async function mapWithConcurrency<Value, Result>(
+  values: readonly Value[],
+  limit: number,
+  mapper: (value: Value, index: number) => Promise<Result>,
+): Promise<Result[]> {
+  const results = new Array<Result>(values.length);
+  let nextIndex = 0;
+  let firstError: unknown;
+
+  const workers = Array.from(
+    { length: Math.min(Math.max(limit, 1), values.length) },
+    async () => {
+      while (firstError === undefined) {
+        const index = nextIndex;
+        nextIndex += 1;
+
+        if (index >= values.length) {
+          return;
+        }
+
+        try {
+          results[index] = await mapper(values[index] as Value, index);
+        } catch (error) {
+          firstError = error;
+        }
+      }
+    },
+  );
+
+  await Promise.all(workers);
+
+  if (firstError !== undefined) {
+    throw firstError;
+  }
+
+  return results;
 }
 
 export function toBundlerBuildInput(

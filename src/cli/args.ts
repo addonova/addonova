@@ -188,11 +188,21 @@ function parseLongOption(
     case 'browser': {
       const parsed = readValue(name, inlineValue, argv, index);
 
+      if (parsed.value === 'all') {
+        for (const target of BROWSER_TARGETS) {
+          if (!options.browsers.includes(target)) {
+            options.browsers.push(target);
+          }
+        }
+
+        return parsed.nextIndex;
+      }
+
       if (!isBrowserTarget(parsed.value)) {
         throw cliError(
           'ADDONOVA_CLI_INVALID_VALUE',
           `Unknown browser target "${parsed.value}".`,
-          `Use one of: ${BROWSER_TARGETS.join(', ')}.`,
+          `Use one of: all, ${BROWSER_TARGETS.join(', ')}.`,
         );
       }
 

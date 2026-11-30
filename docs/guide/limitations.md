@@ -21,6 +21,8 @@ description: Known constraints, non-goals, and backend boundaries.
   browser process.
 - Firefox reloads use WebDriver BiDi `webExtension.install` and require a recent
   Firefox release.
+- Opera and Naver Whale use the Chromium launcher path and `chromiumArgs`/
+  `chromiumProfile`.
 - Missing browsers are doctor warnings, not fatal errors.
 
 ## Modules and hooks
@@ -37,7 +39,8 @@ description: Known constraints, non-goals, and backend boundaries.
   policy.
 - Localization checks cover manifest values, not `__MSG_` usage inside scripts
   or styles.
-- MV2 is deprecated for Chrome, Chromium, and Edge.
+- MV2 is deprecated for Chrome, Chromium, and Edge, and rejected for Opera and
+  Naver Whale with `ADDONOVA_CONFIG_MANIFEST`.
 
 ## Runtime package
 
@@ -56,6 +59,6 @@ description: Known constraints, non-goals, and backend boundaries.
 
 ## Non-goals
 
-- Safari app-wrapper generation.
+- Safari builds or app-wrapper generation; Safari is not a supported target.
 - Store listing creation or asset generation.
 - A full Rollup-compatible plugin framework.

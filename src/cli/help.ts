@@ -17,7 +17,7 @@ Commands:
   analyze     Report bundle inputs, outputs, and dependencies
 
 Options:
-  --browser <target>         Browser target: chrome, chromium, edge, or firefox
+  --browser <target>         Browser target: chrome, chromium, edge, firefox, opera, naver, or all
   --manifest-version <2|3>   Manifest version override
   --mode <mode>              development or production
   --config <path>            Explicit configuration file

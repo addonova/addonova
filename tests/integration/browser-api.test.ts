@@ -60,6 +60,88 @@ console.log(target, __ADDONOVA_BROWSER__);
     expect(firefox).not.toContain('__ADDONOVA_BROWSER__');
   }, 60_000);
 
+  it('aliases Opera and Naver bundle builds to their full target entries', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+   entrypoints: { background: 'src/background.ts' },
+   browsers: ['opera', 'naver'],
+   browserApi: 'bundle',
+   manifest: { name: 'Opera/Naver Browser API Demo', version: '1.0.0' },
+   minify: false,
+ };
+ `,
+      'src/background.ts': `import { target } from '@addonova/browser';
+ console.log(target, __ADDONOVA_BROWSER__);
+ `,
+      ...stubPackage(),
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    const reports = await buildProject(config);
+
+    expect(reports.map((report) => report.result.success)).toEqual([
+      true,
+      true,
+    ]);
+
+    const opera = readOutput(root, 'opera');
+    const naver = readOutput(root, 'naver');
+
+    expect(opera).toContain('opera-adapter');
+    expect(naver).toContain('naver-adapter');
+    expect(opera).not.toContain('__ADDONOVA_BROWSER__');
+    expect(naver).not.toContain('__ADDONOVA_BROWSER__');
+  }, 60_000);
+
+  it('keeps the Chrome entry for MV2 bundle builds', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  entrypoints: { background: 'src/background.ts' },
+  browsers: { chrome: { manifest_version: 2 } },
+  browserApi: 'bundle',
+  manifest: { name: 'Browser API MV2 Demo', version: '1.0.0' },
+  minify: false,
+};
+`,
+      'src/background.ts': `import { target } from '@addonova/browser';
+console.log(target);
+`,
+      ...stubPackage(),
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    const reports = await buildProject(config);
+
+    expect(reports.map((report) => report.result.success)).toEqual([true]);
+
+    const chrome = readOutput(root, 'chrome');
+
+    expect(chrome).toContain('chrome-adapter');
+    expect(chrome).toContain('chrome');
+  }, 60_000);
+
+  it('leaves the runtime package external in external mode', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  entrypoints: { background: 'src/background.ts' },
+  browsers: ['chrome'],
+  browserApi: 'external',
+  manifest: { name: 'External API Demo', version: '1.0.0' },
+  minify: false,
+};
+`,
+      'src/background.ts': `import { target } from '@addonova/browser';
+console.log(target);
+`,
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    const reports = await buildProject(config);
+
+    expect(reports.map((report) => report.result.success)).toEqual([true]);
+
+    const chrome = readOutput(root, 'chrome');
+
+    expect(chrome).toContain('@addonova/browser');
+  }, 60_000);
+
   it('rejects bundle mode when the package is not installed', async () => {
     const root = createProject({
       'addonova.config.ts': `export default {
@@ -100,6 +182,8 @@ function stubPackage(): Readonly<Record<string, string>> {
         './chromium': './chromium.js',
         './edge': './edge.js',
         './firefox': './firefox.js',
+        './opera': './opera.js',
+        './naver': './naver.js',
       },
     }),
     'node_modules/@addonova/browser/index.js':
@@ -112,6 +196,10 @@ function stubPackage(): Readonly<Record<string, string>> {
       'export const target = "edge-adapter";\n',
     'node_modules/@addonova/browser/firefox.js':
       'export const target = "firefox-adapter";\n',
+    'node_modules/@addonova/browser/opera.js':
+      'export const target = "opera-adapter";\n',
+    'node_modules/@addonova/browser/naver.js':
+      'export const target = "naver-adapter";\n',
   };
 }
 

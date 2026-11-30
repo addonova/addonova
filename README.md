@@ -156,7 +156,8 @@ other fields are ignored.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   srcDir: 'src',
   entrypointsDir: 'entrypoints',
   manifest: {
@@ -199,7 +200,8 @@ export default defineConfig({
 | `entrypoints` | string, string[], or object | discovered | Scripts, HTML files, styles, or assets to build. Overrides convention discovery. |
 | `srcDir` | string | `src` | Source directory, resolved from the config file. |
 | `entrypointsDir` | string | `entrypoints` | Entrypoint directory relative to `srcDir`. |
-| `browsers` | target[] or override object | `['chrome']` | Targets to build. Overrides may set manifest fields. |
+| `browsers` | target[] or override object | `['chrome']` | Targets to build: `chrome`, `chromium`, `edge`, `firefox`, `opera`, or `naver`. Overrides may set manifest fields. |
+| `manifestVersion` | `2` or `3` | target default | Validated default manifest version for every target without a more specific override. |
 | `manifest` | object or function | `{}` | Base manifest merged into every target. Functions receive `{ browser, manifestVersion, mode, command }`. |
 | `convertManifest` | boolean | `true` | Convert MV3-first fields to MV2 and back per target. |
 | `icons` | object | `{ convertSvg: true, sizes: [32, 48, 64, 128] }` | Rasterize manifest SVG icons to PNG at the given sizes. |
@@ -210,7 +212,7 @@ export default defineConfig({
 | `sourcemap` | boolean or mode | development | `true`, `false`, `inline`, `external`, `linked`, `both`, or `none`. |
 | `browserApi` | mode or object | `'external'` | How `@addonova/browser` is handled. `'external'` keeps it external; `'bundle'` aliases and bundles the target adapter. The object form is `{ mode, package, define }`. |
 | `webExt.disabled` | boolean | `false` | Disable automatic browser launching during `dev`. |
-| `webExt.binaries` | object | `{}` | Custom browser executables keyed by target: `chrome`, `chromium`, `edge`, `firefox`, plus `brave`, `arc`, `dia`, `chrome-beta`, `chrome-canary`, `chrome-dev`, `edge-beta`, `edge-canary`, `edge-dev`, `firefox-nightly`, `firefox-developer-edition`, and `zen`. Missing targets fall back to the same browser family. |
+| `webExt.binaries` | object | `{}` | Custom browser executables keyed by target: `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, plus `brave`, `arc`, `dia`, `chrome-beta`, `chrome-canary`, `chrome-dev`, `edge-beta`, `edge-canary`, `edge-dev`, `firefox-nightly`, `firefox-developer-edition`, and `zen`. Missing targets fall back to the same browser family. |
 | `webExt.chromiumArgs` | string[] | `[]` | Extra arguments for Chromium-based browsers. Required launcher flags are protected. |
 | `webExt.firefoxArgs` | string[] | `[]` | Extra arguments for Firefox. Required launcher flags are protected. |
 | `webExt.chromiumProfile` | string | isolated | Persistent Chromium profile directory, resolved from the project root. |
@@ -237,8 +239,9 @@ export default defineConfig({
   package is resolved by the extension host or a later build step, and it is not
   required while Addonova builds.
 - `bundle` aliases `@addonova/browser` to `@addonova/browser/<target>`, sets
-  `__ADDONOVA_BROWSER__` to the target, and bundles only that adapter. The
-  package must be installed in the project.
+  `__ADDONOVA_BROWSER__` to the target, and bundles only that adapter. Opera and
+  Naver Whale map to `@addonova/browser/opera` and `@addonova/browser/naver`.
+  The package must be installed in the project.
 
 Alias and externalization are mutually exclusive. The object form supports
 `{ mode, package, define }`, where `package` defaults to `@addonova/browser` and
@@ -360,8 +363,8 @@ Options:
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Select a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Select `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--mode <mode>` | `development` or `production`. |
 | `--config <path>` | Use an explicit configuration file. |
 | `--outdir <path>` | Override the output directory. |
@@ -399,7 +402,9 @@ it, or pass `--no-color` per command.
 
 ## Browser targets
 
-Supported targets are `chrome`, `chromium`, `edge`, and `firefox`.
+The public browser targets are `chrome`, `chromium`, `edge`, `firefox`, `opera`,
+and `naver`, in that order. `all` is a CLI-only expansion to all six targets; it
+is not a config value or a target type. There is no Safari target.
 
 Output layout:
 
@@ -408,22 +413,32 @@ dist/
 ├── chrome/
 ├── chromium/
 ├── edge/
-└── firefox/
+├── firefox/
+├── opera/
+└── naver/
 ```
 
 When one browser is configured for both Manifest V2 and V3, its directories use
 `dist/<browser>-mv2` and `dist/<browser>-mv3` instead. Files from different
 targets are never mixed.
 
-Each target supports Manifest V2 and V3. Chrome, Chromium, and Edge mark V2 as
-deprecated; Firefox supports both. Firefox is the only target that accepts
-`browser_specific_settings` and `sidebar_action` without a compatibility
+Chrome, Chromium, and Edge support MV2 (deprecated) and MV3. Firefox supports
+both. Opera and Naver Whale are Chromium-family, MV3-only targets; requesting MV2
+for either fails with `ADDONOVA_CONFIG_MANIFEST`. Firefox is the only target that
+accepts `browser_specific_settings` and `sidebar_action` without a compatibility
 warning.
+
+```bash
+npx addonova build --browser all
+```
 
 ## Manifest versions
 
-Each target uses its default manifest version unless configuration or
-`--manifest-version` overrides it. All four targets currently default to MV3.
+Manifest version precedence, from highest to lowest, is CLI
+`--manifest-version`, a per-browser `manifest_version` override, top-level
+`manifestVersion`, a `manifest.manifest_version` hint, then the target default.
+`manifestVersion` is validated when configuration is resolved. All six targets
+default to MV3; Opera and Naver Whale reject MV2.
 
 Background shapes are target-aware:
 
@@ -518,8 +533,8 @@ export default {
   generated path produces a warning instead of overwriting generated output.
 
 Addonova keeps `@addonova/browser` external by default. Set
-`browserApi: 'bundle'` to alias the package to the selected target adapter and
-include it in the output instead.
+`browserApi: 'bundle'` to alias the package to the selected target adapter
+(`opera` and `naver` included) and include it in the output instead.
 
 ## Development workflow
 
@@ -561,8 +576,8 @@ JSON lifecycle events (`dev.change`, `dev.build.success`, `dev.reload.broadcast`
 ### Browser launcher
 
 `dev` launches every configured target after its first successful build using a
-native in-repo launcher. Chrome, Chromium, Edge, and Firefox are supported, and
-`web-ext` is not required.
+native in-repo launcher. Chrome, Chromium, Edge, Firefox, Opera, and Naver Whale
+are supported, and `web-ext` is not required.
 
 Installed browsers are detected automatically. Use `webExt.binaries` to point at
 a custom executable; absolute paths, paths relative to the project root, and bare
@@ -586,7 +601,8 @@ export default defineConfig({
 
 - By default each launch uses an isolated profile under the OS temp directory
   that is removed on shutdown.
-- Set `chromiumProfile` or `firefoxProfile` to reuse a persistent profile, or set
+- Set `chromiumProfile` (including for Opera and Naver Whale) or `firefoxProfile`
+  to reuse a persistent profile, or set
   `dataPersistence: 'project'` to use
   `.addonova/browser-profiles/<target>` (or `'user'` for
   `~/.addonova/browser-profiles/<target>`). `keepProfileChanges: true` is kept as
@@ -738,6 +754,9 @@ Important integration details:
   to Guchho `external` entries instead. The two are never combined.
 - HTML-referenced files are emitted under `assets/` and references are rewritten
   by Guchho.
+- Addonova runs the bundling stage with bounded concurrency (two targets at a
+  time) and finalizes reports in configured target order, regardless of which
+  bundle finishes first.
 - Guchho does not generate `manifest.json`; Addonova writes it after the asset
   build.
 - Guchho 1.1.0 runs `Plugin.transform` after loading and before parsing;
@@ -790,8 +809,10 @@ Rules:
 
 - Every plugin needs a unique, non-empty `name`.
 - Hooks run in registration order.
-- `buildStart` and `buildEnd` run once per build cycle; `transform` runs per
-  processed module.
+- Lifecycle hooks `buildStart` and `buildEnd` run once per `buildProject()` call,
+  before and after the staged bundle work.
+- `transform` runs per processed module. Each target gets an isolated plugin
+  manager, so per-target plugin state and diagnostics do not leak between builds.
 - A transform may return new code or `null` to leave the module unchanged.
 - Transform failures are reported with the plugin name, source file, message,
   and suggestion. Lifecycle failures include the plugin name and failing hook.
@@ -839,7 +860,7 @@ export default defineConfig({
 | `entrypoints:resolved` | `{ config, entrypoints, addEntrypoint, removeEntrypoint }` | Final entrypoint pass before the build starts. |
 | `build:publicAssets` | `{ config, browser, outdir, assets }` | Add generated files alongside copied public assets. |
 | `build:manifestGenerated` | `{ config, browser, manifest, diagnostics }` | Inspect or mutate the manifest and its diagnostics per target. |
-| `build:done` | `{ config, reports }` | Run after every target build completes. |
+| `build:done` | `{ config, reports }` | Run once after every target build completes. |
 | `dev:reload` | `{ config, target, manifestVersion, reason }` | Observe successful development rebuilds before reloads. |
 
 Hooks run sequentially in deterministic order:
@@ -847,6 +868,11 @@ Hooks run sequentially in deterministic order:
 1. Hooks registered by modules in `modules` order.
 2. Hooks registered by local `modules/*` files, sorted alphabetically.
 3. Hooks declared in the project configuration.
+
+`config:resolved`, `entrypoints:found`, `entrypoints:resolved`, and `build:done`
+run once per build. `build:publicAssets` and `build:manifestGenerated` run once
+per target; `build:done` receives the complete, deterministically ordered report
+list.
 
 A failing hook stops the build and is reported as `ADDONOVA_HOOK_FAILED` with the
 hook name, owner, and original cause. Manifest diagnostics appended to the
@@ -947,20 +973,20 @@ export default defineConfig({
 For each target, Addonova maps the package root:
 
 ```text
-@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox>
+@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox|opera|naver>
 ```
 
-It also sets `__ADDONOVA_BROWSER__` to the same target. Only the selected adapter
-is reachable, so API-level tree shaking removes unrelated modules. The package
-must be installed in the project; otherwise the build fails with
-`ADDONOVA_BROWSER_API_NOT_FOUND`.
+It also sets `__ADDONOVA_BROWSER__` to the
+same target. Only the selected adapter is reachable, so API-level tree shaking
+removes unrelated modules. The package must be installed in the project;
+otherwise the build fails with `ADDONOVA_BROWSER_API_NOT_FOUND`.
 
 Application code should import from the package root. Do not import target
 subpaths directly when using bundle mode. The object form is
 `{ mode, package, define }`; set `define: false` to skip the compile-time
 definition.
 
-Addonova `1.0.x` targets `@addonova/browser ^0.2.0`. That release adds typed
+Addonova `1.0.x` targets `@addonova/browser ^0.2.1`. That release adds typed
 storage items, type-safe messaging and proxy services, content-script context
 and UI helpers, i18n helpers, and a fake browser with a Vitest plugin. See the
 `@addonova/browser` README for the runtime API and testing guides.
@@ -978,6 +1004,9 @@ and UI helpers, i18n helpers, and a fake browser with a Vitest plugin. See the
   release with BiDi extension installation support is required.
 - The reload client is disabled when `webExt.disabled` is true, and it does not
   hot-swap modules or preserve extension state across reloads.
+- Opera and Naver Whale are MV3-only; Addonova rejects MV2 for them during
+  configuration resolution.
+- Safari is not a supported browser target.
 - Runtime compatibility code is bundled only in `bundle` mode and only from the
   installed `@addonova/browser` package.
 - `@addonova/browser` is maintained separately and is an optional peer

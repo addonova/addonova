@@ -16,8 +16,8 @@ build, but writes nothing.
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Validate a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Validate `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--config <path>` | Use an explicit configuration file. |
 
 ## Examples
@@ -25,6 +25,7 @@ build, but writes nothing.
 ```bash
 addonova validate
 addonova validate --browser chrome --browser firefox
+addonova validate --browser all
 addonova validate --manifest-version 2
 ```
 

@@ -163,7 +163,12 @@ interface BrowserTargetInfo {
 const BROWSER_API_SUBPATHS: readonly string[];
 function assertBrowserApiInstalled(root: string, config: ResolvedBrowserApiConfig): void;
 function getBrowserApiBundlerSettings(
-  root: string,
+  target: BrowserTarget,
   config: ResolvedBrowserApiConfig,
 ): BrowserApiBundlerSettings;
 ```
+
+`BROWSER_API_SUBPATHS` lists the six public adapters, including `opera` and
+`naver`. In bundle mode, Opera and Naver Whale map to the external
+`@addonova/browser/opera` and `@addonova/browser/naver` subpaths. Every target
+maps to one of the six public subpaths.

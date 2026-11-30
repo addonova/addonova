@@ -17,9 +17,10 @@ explicit configuration override discovery when needed.
 
 ## One project, many targets
 
-The same source builds for Chrome, Chromium, Edge, and Firefox. Addonova
-converts manifest fields per target instead of asking every project to maintain
-separate manifests.
+The same source builds for Chrome, Chromium, Edge, Firefox, Opera, and Naver
+Whale. Addonova converts manifest fields per target instead of asking every
+project to maintain separate manifests, with Opera and Naver Whale locked to
+MV3.
 
 ## MV3-first, MV2-aware
 

@@ -43,6 +43,25 @@ describe('CLI argument parsing', () => {
     });
   });
 
+  it('expands --browser all to every public target', () => {
+    expect(parseArgs(['build', '--browser', 'all']).browsers).toEqual([
+      'chrome',
+      'chromium',
+      'edge',
+      'firefox',
+      'opera',
+      'naver',
+    ]);
+    expect(
+      parseArgs([
+        'build',
+        '--browser=chrome',
+        '--browser=all',
+        '--browser=naver',
+      ]).browsers,
+    ).toEqual(['chrome', 'chromium', 'edge', 'firefox', 'opera', 'naver']);
+  });
+
   it('parses the no-color flag', () => {
     expect(parseArgs(['build', '--no-color']).noColor).toBe(true);
     expectCliError(['build', '--no-color=true'], 'ADDONOVA_CLI_INVALID_VALUE');
@@ -172,7 +191,7 @@ describe('CLI argument parsing', () => {
     expectCliError(
       ['build', '--browser', 'safari'],
       'ADDONOVA_CLI_INVALID_VALUE',
-      'chrome, chromium, edge, firefox',
+      'all, chrome, chromium, edge, firefox, opera, naver',
     );
     expectCliError(
       ['build', '--manifest-version', '4'],

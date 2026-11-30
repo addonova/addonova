@@ -177,6 +177,56 @@ describe('configuration resolution', () => {
     ]);
   });
 
+  it('uses top-level manifestVersion as a default below explicit overrides', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+   manifestVersion: 2,
+   manifest: { manifest_version: 3 },
+   browsers: {
+     chrome: {},
+     firefox: { manifest_version: 3 },
+     chromium: {},
+   },
+ };
+ `,
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+
+    expect(config.browsers).toEqual([
+      { target: 'chrome', manifestVersion: 2, manifestOverrides: {} },
+      { target: 'firefox', manifestVersion: 3, manifestOverrides: {} },
+      { target: 'chromium', manifestVersion: 2, manifestOverrides: {} },
+    ]);
+
+    const overridden = await resolveProjectConfig({
+      cwd: root,
+      overrides: { manifestVersion: 3 },
+    });
+
+    expect(overridden.browsers.map((browser) => browser.manifestVersion)).toEqual([
+      3, 3, 3,
+    ]);
+  });
+
+  it('rejects MV2 for Opera and Naver', async () => {
+    const operaRoot = createProject({
+      'addonova.config.ts': `export default { browsers: ['opera'], manifestVersion: 2 };\n`,
+    });
+    const naverRoot = createProject({
+      'addonova.config.ts': `export default { browsers: ['naver'], manifest: { manifest_version: 2 } };\n`,
+    });
+
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: operaRoot }),
+      'ADDONOVA_CONFIG_MANIFEST',
+    );
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: naverRoot }),
+      'ADDONOVA_CONFIG_MANIFEST',
+    );
+  });
+
   it('normalizes native Windows separators in entrypoint paths', async () => {
     if (process.platform !== 'win32') {
       return;

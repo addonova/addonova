@@ -8,7 +8,7 @@ description: Short answers to common Addonova questions.
 ### What is Addonova?
 
 A browser extension framework for building, developing, and packaging extensions
-for Chrome, Chromium, Edge, and Firefox from one project.
+for Chrome, Chromium, Edge, Firefox, Opera, and Naver Whale from one project.
 
 ### Which Node.js version is required?
 
@@ -16,7 +16,9 @@ Node.js `>=20`.
 
 ### Which browsers are supported?
 
-`chrome`, `chromium`, `edge`, and `firefox`. All default to MV3.
+`chrome`, `chromium`, `edge`, `firefox`, `opera`, and `naver`, in that order.
+All default to MV3; Opera and Naver Whale are MV3-only. Use `--browser all` in
+the CLI to select all six.
 
 ### Where is configuration read from?
 
@@ -31,7 +33,9 @@ Recognized names determine manifest roles.
 ### How do I change the manifest?
 
 Use `manifest` in configuration. It accepts an object or a function receiving
-`{ browser, manifestVersion, mode, command }`.
+`{ browser, manifestVersion, mode, command }`. Top-level `manifestVersion` is a
+validated default. Precedence is CLI `--manifest-version`, per-browser
+`manifest_version`, top-level `manifestVersion`, manifest hint, target default.
 
 ### How do I add a content script?
 
@@ -89,8 +93,9 @@ No. `pack.outFile` is only valid for a single target. Otherwise use derived name
 
 ### Is MV2 supported?
 
-Yes, but deprecated for Chromium targets. Firefox still accepts it. Unsupported
-fields are preserved and diagnosed.
+Yes for Chrome, Chromium, Edge, and Firefox, though it is deprecated for the
+Chromium targets. Opera and Naver Whale are MV3-only and reject MV2 with
+`ADDONOVA_CONFIG_MANIFEST`. Unsupported fields are preserved and diagnosed.
 
 ### Does `pack` build the extension?
 

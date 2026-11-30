@@ -15,8 +15,8 @@ Builds the extension for each configured target. Production is the default mode.
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Build a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Build `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--mode <mode>` | `development` or `production`. |
 | `--config <path>` | Use an explicit configuration file. |
 | `--outdir <path>` | Override the output directory. |
@@ -30,6 +30,7 @@ Builds the extension for each configured target. Production is the default mode.
 ```bash
 addonova build
 addonova build --browser chrome --browser firefox
+addonova build --browser all
 addonova build --browser chrome --mode development
 addonova build --browser chrome --no-minify
 addonova build --browser chrome --sourcemap=inline
@@ -56,8 +57,11 @@ When a browser is built for both MV2 and MV3, directories become
 
 - Discovers entrypoints unless `entrypoints` is configured.
 - Runs modules and entrypoint hooks.
-- Builds target assets, then generates and validates the manifest.
-- Copies public assets and generated hook files.
+- Bundles target assets with bounded concurrency and isolated per-target
+  plugins, then finalizes targets in configured order.
+- Generates and validates the manifest, then copies public assets and generated
+  hook files.
+- Runs `build:done` once with all reports.
 - Fails on duplicate output names, missing entrypoints, invalid manifests, or
   missing referenced files.
 

@@ -40,7 +40,7 @@ bundled, and the package is not required while Addonova builds.
 ```ts
 export default defineConfig({
   entrypoints: { background: 'src/background.ts' },
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
   browserApi: 'bundle',
 });
 ```
@@ -48,11 +48,13 @@ export default defineConfig({
 For each target, Addonova maps:
 
 ```text
-@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox>
+@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox|opera|naver>
 ```
 
-It also defines `__ADDONOVA_BROWSER__` as the target name. Only the selected
-adapter is reachable, so unused target modules are tree-shaken.
+Opera maps to `@addonova/browser/opera` and Naver Whale maps to
+`@addonova/browser/naver`. Addonova also defines `__ADDONOVA_BROWSER__` as the
+target name. Only the selected adapter is reachable, so unused target modules
+are tree-shaken.
 
 The package must be installed in the project. Otherwise the build fails with
 `ADDONOVA_BROWSER_API_NOT_FOUND`.
@@ -80,7 +82,7 @@ externalization are mutually exclusive.
 
 ## Version range
 
-Addonova `1.0.x` targets `@addonova/browser ^0.2.0`. That release adds typed
+Addonova `1.0.x` targets `@addonova/browser ^0.2.1`. That release adds typed
 storage, type-safe messaging and proxy services, content-script context and UI
 helpers, i18n helpers, and fake-browser testing utilities.
 

@@ -67,6 +67,22 @@ const fixtures: readonly TargetFixture[] = [
       browser_specific_settings: { gecko: { id: 'target-fixture@example.com' } },
     },
   },
+  {
+    config: 'opera-mv3.config.ts',
+    target: 'opera',
+    manifestVersion: 3,
+    action: 'action',
+    background: { service_worker: 'background.js' },
+    extraManifest: { action: { default_title: 'Opera Fixture' } },
+  },
+  {
+    config: 'naver-mv3.config.ts',
+    target: 'naver',
+    manifestVersion: 3,
+    action: 'action',
+    background: { service_worker: 'background.js' },
+    extraManifest: { action: { default_title: 'Naver Fixture' } },
+  },
 ];
 
 describe('target fixtures', () => {

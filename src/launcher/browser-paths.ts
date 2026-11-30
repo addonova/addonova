@@ -35,6 +35,8 @@ export const BROWSER_FALLBACKS: Readonly<
   chromium: ['chrome', 'brave', 'edge'],
   edge: ['chrome', 'chromium'],
   firefox: ['firefox-developer-edition', 'firefox-nightly', 'zen'],
+  opera: ['chromium', 'chrome', 'edge'],
+  naver: ['chromium', 'chrome', 'edge'],
 };
 
 const DEFAULT_PATHEXT = '.COM;.EXE;.BAT;.CMD';
@@ -112,6 +114,16 @@ const BROWSER_PATHS: Readonly<
       '%LOCALAPPDATA%\\Zen Browser\\zen.exe',
       '%ProgramFiles%\\Zen Browser\\zen.exe',
     ],
+    opera: [
+      '%ProgramFiles%\\Opera\\launcher.exe',
+      '%ProgramFiles(x86)%\\Opera\\launcher.exe',
+      '%LOCALAPPDATA%\\Programs\\Opera\\launcher.exe',
+    ],
+    naver: [
+      '%ProgramFiles%\\Naver\\Whale\\Application\\whale.exe',
+      '%ProgramFiles(x86)%\\Naver\\Whale\\Application\\whale.exe',
+      '%LOCALAPPDATA%\\Naver\\Whale\\Application\\whale.exe',
+    ],
   },
   darwin: {
     chrome: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'],
@@ -146,6 +158,8 @@ const BROWSER_PATHS: Readonly<
       '/Applications/Firefox Developer Edition.app/Contents/MacOS/firefox',
     ],
     zen: ['/Applications/Zen.app/Contents/MacOS/zen'],
+    opera: ['/Applications/Opera.app/Contents/MacOS/Opera'],
+    naver: ['/Applications/Whale.app/Contents/MacOS/Whale'],
   },
   linux: {
     chrome: [
@@ -198,6 +212,19 @@ const BROWSER_PATHS: Readonly<
       '/opt/zen-browser-bin/zen-bin',
       'zen-browser',
       'zen',
+    ],
+    opera: [
+      '/usr/bin/opera',
+      '/usr/bin/opera-stable',
+      '/opt/opera/opera',
+      'opera',
+      'opera-stable',
+    ],
+    naver: [
+      '/usr/bin/whale',
+      '/opt/whale/whale',
+      'whale',
+      'naver-whale',
     ],
   },
 };

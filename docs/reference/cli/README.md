@@ -42,8 +42,8 @@ Commands:
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Select a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Select `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--mode <mode>` | `development` or `production`. |
 | `--config <path>` | Use an explicit configuration file. |
 | `--outdir <path>` | Override the output directory. |
@@ -60,6 +60,11 @@ Commands:
 | `--no-color` | Disable colored output. |
 | `-h`, `--help` | Show help. |
 | `-V`, `--version` | Show the Addonova version. |
+
+`--browser all` is a CLI-only expansion to the six public targets. `all` is not
+a config value or target type. Manifest version precedence is CLI
+`--manifest-version`, per-browser `manifest_version`, top-level
+`manifestVersion`, manifest hint, then target default.
 
 ## Exit status
 

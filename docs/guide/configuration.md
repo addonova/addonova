@@ -21,7 +21,8 @@ Use `--config <path>` to select a file explicitly.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   manifest: {
     name: 'My Extension',
     version: '1.0.0',
@@ -39,7 +40,8 @@ works at runtime.
 | `entrypoints` | string, string[], or object | discovered | Overrides convention discovery. |
 | `srcDir` | string | `src` | Source directory, resolved from the config file. |
 | `entrypointsDir` | string | `entrypoints` | Entrypoint directory relative to `srcDir`. |
-| `browsers` | target[] or object | `['chrome']` | Targets and per-browser manifest overrides. |
+| `browsers` | target[] or object | `['chrome']` | Targets (`chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`) and per-browser manifest overrides. |
+| `manifestVersion` | `2` or `3` | target default | Validated default version for targets without a more specific override. |
 | `manifest` | object or function | `{}` | Base manifest merged into every target. |
 | `convertManifest` | boolean | `true` | Convert MV3-first fields per target. |
 | `icons` | object | `{ convertSvg: true, sizes: [32, 48, 64, 128] }` | Rasterize manifest SVG icons to PNG. |
@@ -64,7 +66,13 @@ CLI flags override configuration values. For example:
 
 ```bash
 npx addonova build --browser firefox --manifest-version 2 --no-minify
+npx addonova build --browser all
 ```
+
+`--browser all` is CLI-only and expands to the six public targets. Manifest
+version precedence is CLI `--manifest-version`, per-browser
+`manifest_version`, top-level `manifestVersion`, a manifest hint, then the
+target default.
 
 ## User-level launcher defaults
 

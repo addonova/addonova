@@ -11,6 +11,11 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from '@guchho/test';
 
+import type {
+  BundlerAdapter,
+  BundlerBuildInput,
+  BundlerBuildResult,
+} from '../../src/bundler/adapter.ts';
 import { buildProject } from '../../src/core/build.ts';
 import { resolveProjectConfig } from '../../src/core/config.ts';
 
@@ -171,6 +176,16 @@ describe('project build', () => {
       action: { default_title: 'Firefox' },
       browser_specific_settings: { gecko: { id: 'demo@example.com' } },
     },
+    opera: {
+      manifest_version: 3,
+      background: { service_worker: 'background.js' },
+      action: { default_title: 'Opera' },
+    },
+    naver: {
+      manifest_version: 3,
+      background: { service_worker: 'background.js' },
+      action: { default_title: 'Naver' },
+    },
   },
   minify: false,
 };
@@ -188,6 +203,8 @@ describe('project build', () => {
       'chromium',
       'edge',
       'firefox',
+      'opera',
+      'naver',
     ]);
 
     for (const report of reports) {
@@ -566,7 +583,119 @@ console.log(message);
       ),
     ).toBe(true);
   }, 60_000);
+
+  it('builds targets in parallel but reports them in config order', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+   entrypoints: { background: 'src/background.ts' },
+   browsers: ['chrome', 'firefox', 'edge'],
+ };
+ `,
+      'src/background.ts': 'export {};\n',
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    let releaseFirst: () => void = () => {};
+    const firstBuild = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let calls = 0;
+    let observedConcurrency = false;
+    const adapter: BundlerAdapter = {
+      name: 'test-adapter',
+      version: '1.0.0',
+      async build(input) {
+        calls += 1;
+
+        if (calls === 1) {
+          await firstBuild;
+        }
+
+        if (calls === 2) {
+          observedConcurrency = true;
+          releaseFirst();
+        }
+
+        return createEmptyResult(input);
+      },
+    };
+
+    const reports = await buildProject(config, {
+      adapter,
+      dispose: false,
+    });
+
+    expect(observedConcurrency).toBe(true);
+    expect(reports.map((report) => report.browser.target)).toEqual([
+      'chrome',
+      'firefox',
+      'edge',
+    ]);
+  });
+
+  it('isolates plugin diagnostics between parallel targets', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+   entrypoints: { background: 'src/background.ts' },
+   browsers: ['chrome', 'firefox'],
+   plugins: [{
+     name: 'target-plugin',
+     transform(_code, id) {
+       if (id.includes('chrome')) throw new Error('chrome transform failed');
+       return null;
+     },
+   }],
+ };
+ `,
+      'src/background.ts': 'export {};\n',
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    const adapter: BundlerAdapter = {
+      name: 'test-adapter',
+      version: '1.0.0',
+      async build(input) {
+        for (const transform of input.transforms ?? []) {
+          try {
+            await transform.transform('', input.outdir);
+          } catch {
+            continue;
+          }
+        }
+
+        return createEmptyResult(input);
+      },
+    };
+
+    const reports = await buildProject(config, {
+      adapter,
+      dispose: false,
+    });
+
+    expect(reports.map((report) => report.browser.target)).toEqual([
+      'chrome',
+      'firefox',
+    ]);
+    expect(reports[0]?.result.success).toBe(false);
+    expect(reports[0]?.result.errors[0]?.code).toBe(
+      'ADDONOVA_PLUGIN_TRANSFORM_FAILED',
+    );
+    expect(reports[1]?.result.success).toBe(true);
+    expect(reports[1]?.result.errors).toEqual([]);
+  });
 });
+
+function createEmptyResult(input: BundlerBuildInput): BundlerBuildResult {
+  return {
+    success: true,
+    duration: 0,
+    outputs: input.entrypoints.map((entrypoint) => ({
+      path: path.join(input.outdir, entrypoint.output),
+      size: 0,
+    })),
+    inputs: [],
+    errors: [],
+    warnings: [],
+  };
+}
 
 function hasAsset(outputs: readonly string[], extension: string): boolean {
   return outputs.some(

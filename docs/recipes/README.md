@@ -12,7 +12,7 @@ Each recipe is self-contained and assumes an Addonova project with a working
 | --- | --- |
 | [Scaffold a project](scaffold-a-project.md) | Starting from nothing. |
 | [Add a content script](add-a-content-script.md) | Injecting code into pages. |
-| [Build for multiple browsers](build-for-multiple-browsers.md) | Shipping Chrome and Firefox builds. |
+| [Build for multiple browsers](build-for-multiple-browsers.md) | Shipping builds for multiple supported targets. |
 | [Add options and a side panel](add-options-and-side-panel.md) | Adding settings or a side panel. |
 | [Build a React popup](build-a-react-popup.md) | Using React in an HTML entrypoint. |
 | [Write a local module](write-a-local-module.md) | Sharing aliases, files, or entrypoints. |

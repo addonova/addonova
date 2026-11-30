@@ -46,7 +46,7 @@ const HOOK_NAMES = [
 | `entrypoints:resolved` | `{ config, entrypoints, addEntrypoint, removeEntrypoint }` |
 | `build:manifestGenerated` | `{ config, browser, manifest, diagnostics }` |
 | `build:publicAssets` | `{ config, browser, outdir, assets }` |
-| `build:done` | `{ config, reports }` |
+| `build:done` | `{ config, reports }` (once per build) |
 | `dev:reload` | `{ config, target, manifestVersion, reason }` |
 
 ## Entrypoint payload
@@ -137,8 +137,11 @@ interface DevReloadHookPayload {
 2. Local `modules/*`, alphabetically.
 3. Project configuration hooks.
 
-Hooks run sequentially. A throwing hook stops the build with
-`ADDONOVA_HOOK_FAILED`, including the hook name, owner, and original cause.
+Hooks run sequentially. `config:resolved`, entrypoint hooks, and `build:done`
+run once per build; `build:publicAssets` and `build:manifestGenerated` run once
+per target. `build:done` receives the ordered report list after all targets
+finish. A throwing hook stops the build with `ADDONOVA_HOOK_FAILED`, including
+the hook name, owner, and original cause.
 
 ## API
 

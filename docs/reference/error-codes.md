@@ -31,7 +31,7 @@ optional suggestion.
 | `ADDONOVA_CONFIG_ENTRYPOINTS` | Invalid entrypoints configuration. |
 | `ADDONOVA_CONFIG_ENTRYPOINT_MISSING` | Entrypoint file is missing. |
 | `ADDONOVA_CONFIG_DUPLICATE_ENTRYPOINT` | Duplicate output name. |
-| `ADDONOVA_CONFIG_MANIFEST` | Invalid manifest configuration. |
+| `ADDONOVA_CONFIG_MANIFEST` | Invalid manifest configuration, including MV2 for Opera or Naver Whale. |
 | `ADDONOVA_CONFIG_HOOKS` | Invalid hooks configuration. |
 | `ADDONOVA_CONFIG_MODULES` | Invalid modules configuration. |
 | `ADDONOVA_CONFIG_PACK` | Invalid pack configuration. |

@@ -17,7 +17,7 @@ dependencies, and total bytes. No files are written.
 | Option | Description |
 | --- | --- |
 | `--json` | Print a machine-readable report. |
-| `--browser <target>` | Analyze a target. Repeat for multiple targets. |
+| `--browser <target>` | Analyze `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
 | `--config <path>` | Use an explicit configuration file. |
 
 ## Examples
@@ -26,6 +26,7 @@ dependencies, and total bytes. No files are written.
 addonova analyze
 addonova analyze --json
 addonova analyze --browser firefox
+addonova analyze --browser all
 ```
 
 ## JSON shape

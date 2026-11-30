@@ -17,6 +17,8 @@ export const BROWSER_API_SUBPATHS = [
   'chromium',
   'edge',
   'firefox',
+  'opera',
+  'naver',
 ] as const;
 
 export function getBrowserApiBundlerSettings(
@@ -29,7 +31,9 @@ export function getBrowserApiBundlerSettings(
       : {};
 
     return {
-      alias: { [config.packageName]: `${config.packageName}/${target}` },
+      alias: {
+        [config.packageName]: `${config.packageName}/${target}`,
+      },
       define,
       external: [],
     };

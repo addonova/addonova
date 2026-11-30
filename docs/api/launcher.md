@@ -44,6 +44,10 @@ interface RunningBrowser {
 }
 ```
 
+All six public browser targets can be launched. Opera and Naver Whale use the
+Chromium adapter and `BROWSER_FAMILY: 'chromium'`, with same-family fallback when
+their binaries are missing.
+
 Temporary profiles are removed on close. Persistent profiles are kept.
 
 ## `launchBrowser`

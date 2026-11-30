@@ -39,7 +39,10 @@ interface ProjectBuildResult {
 ```
 
 Builds every configured target, copies public assets, writes the manifest, and
-invokes plugins and hooks. By default it disposes the adapter after building.
+invokes plugins and hooks. Bundling runs with bounded concurrency and an
+isolated plugin manager per target; results are returned in configured target
+order. Plugin lifecycle hooks run once, build hooks run per target, and
+`build:done` runs once. By default it disposes the adapter after building.
 
 ## `analyzeProject`
 

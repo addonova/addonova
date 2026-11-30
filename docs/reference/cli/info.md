@@ -41,7 +41,7 @@ Entrypoints      2
   background     (script) -> /project/src/entrypoints/background.ts
   popup          (html) -> /project/src/entrypoints/popup/index.html
 Browsers         chrome (MV3), firefox (MV3)
-Available targets chrome, chromium, edge, firefox
+Available targets chrome, chromium, edge, firefox, opera, naver
 Manifest         My Extension 1.0.0
 ```
 

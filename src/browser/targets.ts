@@ -14,7 +14,10 @@ export interface BrowserTargetInfo {
   readonly supportsSidebarAction: boolean;
 }
 
-export const BROWSER_TARGET_INFO = {
+export const BROWSER_TARGET_INFO: Record<
+  BrowserTarget,
+  BrowserTargetInfo
+> = {
   chrome: {
     target: 'chrome',
     displayName: 'Chrome',
@@ -51,7 +54,25 @@ export const BROWSER_TARGET_INFO = {
     supportsBrowserSpecificSettings: true,
     supportsSidebarAction: true,
   },
-} satisfies Record<BrowserTarget, BrowserTargetInfo>;
+  opera: {
+    target: 'opera',
+    displayName: 'Opera',
+    defaultManifestVersion: DEFAULT_MANIFEST_VERSION.opera,
+    supportedManifestVersions: [3],
+    deprecatedManifestVersions: [],
+    supportsBrowserSpecificSettings: false,
+    supportsSidebarAction: false,
+  },
+  naver: {
+    target: 'naver',
+    displayName: 'Naver Whale',
+    defaultManifestVersion: DEFAULT_MANIFEST_VERSION.naver,
+    supportedManifestVersions: [3],
+    deprecatedManifestVersions: [],
+    supportsBrowserSpecificSettings: false,
+    supportsSidebarAction: false,
+  },
+};
 
 export function getBrowserTargetInfo(target: BrowserTarget): BrowserTargetInfo {
   return BROWSER_TARGET_INFO[target];

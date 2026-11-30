@@ -63,6 +63,31 @@ describe('browser API integration', () => {
     expect(settings.external).toEqual([]);
   });
 
+  it('aliases Chrome bundle builds to the Chrome subpath', () => {
+    const settings = getBrowserApiBundlerSettings('chrome', bundleConfig);
+
+    expect(settings.alias).toEqual({
+      '@addonova/browser': '@addonova/browser/chrome',
+    });
+    expect(settings.define).toEqual({
+      __ADDONOVA_BROWSER__: '"chrome"',
+    });
+  });
+
+  it('aliases Opera and Naver bundle builds to their own subpaths', () => {
+    const opera = getBrowserApiBundlerSettings('opera', bundleConfig);
+    const naver = getBrowserApiBundlerSettings('naver', bundleConfig);
+
+    expect(opera.alias).toEqual({
+      '@addonova/browser': '@addonova/browser/opera',
+    });
+    expect(naver.alias).toEqual({
+      '@addonova/browser': '@addonova/browser/naver',
+    });
+    expect(opera.define).toEqual({ __ADDONOVA_BROWSER__: '"opera"' });
+    expect(naver.define).toEqual({ __ADDONOVA_BROWSER__: '"naver"' });
+  });
+
   it('omits the compile-time definition when disabled', () => {
     const settings = getBrowserApiBundlerSettings('edge', {
       ...bundleConfig,
@@ -89,6 +114,20 @@ describe('browser API integration', () => {
     expect(settings.define).toEqual({
       __ADDONOVA_BROWSER__: '"chromium"',
     });
+  });
+
+  it('aliases Chrome with a custom package name', () => {
+    const config: ResolvedBrowserApiConfig = {
+      mode: 'bundle',
+      packageName: '@example/browser-api',
+      define: false,
+    };
+    const settings = getBrowserApiBundlerSettings('chrome', config);
+
+    expect(settings.alias).toEqual({
+      '@example/browser-api': '@example/browser-api/chrome',
+    });
+    expect(settings.define).toEqual({});
   });
 
   it('does not require the package in external mode', () => {

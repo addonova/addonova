@@ -19,7 +19,8 @@ directory:
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   srcDir: 'src',
   entrypointsDir: 'entrypoints',
   outdir: 'dist',
@@ -40,6 +41,7 @@ export default defineConfig({
 | `srcDir` | string | `src` | [Entrypoints](entrypoints.md) |
 | `entrypointsDir` | string | `entrypoints` | [Entrypoints](entrypoints.md) |
 | `browsers` | target[] or object | `['chrome']` | [Browsers and manifest](browsers-and-manifest.md) |
+| `manifestVersion` | `2` or `3` | target default | [Browsers and manifest](browsers-and-manifest.md) |
 | `manifest` | object or function | `{}` | [Browsers and manifest](browsers-and-manifest.md) |
 | `convertManifest` | boolean | `true` | [Browsers and manifest](browsers-and-manifest.md) |
 | `icons` | object | `{ convertSvg: true, sizes: [32, 48, 64, 128] }` | [Browsers and manifest](browsers-and-manifest.md) |

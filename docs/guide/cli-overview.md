@@ -29,8 +29,8 @@ addonova init [directory] [options]
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Select a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Select `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--mode <mode>` | `development` or `production`. |
 | `--config <path>` | Use an explicit configuration file. |
 | `--outdir <path>` | Override the output directory. |
@@ -54,6 +54,7 @@ addonova init [directory] [options]
 npx addonova init my-extension --template react
 npx addonova dev --browser chrome
 npx addonova build --browser chrome --browser firefox
+npx addonova build --browser all
 npx addonova validate
 npx addonova analyze --json
 npx addonova pack --sources

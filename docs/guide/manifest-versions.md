@@ -5,7 +5,7 @@ description: How Addonova generates, converts, and validates MV2 and MV3 manifes
 
 # Manifest versions
 
-All four targets default to Manifest V3. Override the version per command or in
+All six targets default to Manifest V3. Override the version per command or in
 configuration:
 
 ```bash
@@ -15,14 +15,19 @@ npx addonova validate --manifest-version 3
 
 ```ts
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   manifest: {
-    manifest_version: 3,
     name: 'My Extension',
     version: '1.0.0',
   },
 });
 ```
+
+Precedence is CLI `--manifest-version`, a per-browser `manifest_version`
+override, top-level `manifestVersion`, a `manifest.manifest_version` hint, then
+the target default. `manifestVersion` is validated when configuration is
+resolved.
 
 Per-browser overrides can set different versions:
 
@@ -34,6 +39,10 @@ export default defineConfig({
   },
 });
 ```
+
+Opera and Naver Whale are MV3-only. Requesting MV2 for either target fails with
+`ADDONOVA_CONFIG_MANIFEST`; Addonova never silently downgrades or substitutes a
+version. Chrome, Chromium, and Edge accept MV2 but mark it as deprecated.
 
 ## Background shapes
 

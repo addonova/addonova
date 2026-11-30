@@ -14,7 +14,7 @@ extension self-contained and tree-shakes other target adapters.
 npm install @addonova/browser
 ```
 
-Addonova `1.0.x` targets `@addonova/browser ^0.2.0`.
+Addonova `1.0.x` targets `@addonova/browser ^0.2.1`.
 
 ## Enable bundle mode
 
@@ -22,7 +22,7 @@ Addonova `1.0.x` targets `@addonova/browser ^0.2.0`.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
   browserApi: 'bundle',
   manifest: {
     name: 'My Extension',
@@ -58,8 +58,11 @@ Do not import `@addonova/browser/chrome` or other target subpaths directly in
 bundle mode. Addonova maps the package root per target:
 
 ```text
-@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox>
+@addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox|opera|naver>
 ```
+
+Opera maps to `@addonova/browser/opera` and Naver Whale maps to
+`@addonova/browser/naver`. Application code does not need to change its imports.
 
 It also defines `__ADDONOVA_BROWSER__` as the target unless `define` is `false`.
 

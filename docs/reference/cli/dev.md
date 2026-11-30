@@ -16,8 +16,8 @@ reloads extensions after successful builds. Development mode is the default.
 
 | Option | Description |
 | --- | --- |
-| `--browser <target>` | Launch a target. Repeat for multiple targets. |
-| `--manifest-version <2\|3>` | Override the manifest version. |
+| `--browser <target>` | Launch `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, or CLI-only `all`. Repeat for multiple targets. |
+| `--manifest-version <2\|3>` | Override the manifest version for every selected target. |
 | `--mode <mode>` | Defaults to `development`. |
 | `--config <path>` | Use an explicit configuration file. |
 | `--outdir <path>` | Override the output directory. |
@@ -29,6 +29,7 @@ reloads extensions after successful builds. Development mode is the default.
 ```bash
 addonova dev
 addonova dev --browser chrome --browser firefox
+addonova dev --browser all
 addonova dev --debug
 addonova dev --browser chrome --config ./addonova.config.ts
 ```

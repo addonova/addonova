@@ -5,8 +5,28 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Public browser targets are now `chrome`, `chromium`, `edge`, `firefox`,
+  `opera`, and `naver` in that order. Safari is not a target.
+- `--browser all` expands to all six targets in the CLI; `all` is not a config
+  target or target type.
+- Top-level `manifestVersion` is a validated config default. Precedence is CLI
+  `--manifest-version`, per-browser `manifest_version`, top-level
+  `manifestVersion`, manifest hint, then the target default.
+- Opera and Naver Whale are Chromium-family, MV3-only targets. MV2 requests for
+  them fail with `ADDONOVA_CONFIG_MANIFEST`.
+- Bundle mode now aliases Opera and Naver Whale to the external
+  `@addonova/browser/opera` and `@addonova/browser/naver` subpaths.
+- The native launcher detects and launches Opera and Naver Whale, with
+  same-family binary fallback and `webExt.binaries` keys for both targets.
+- Builds now run a bounded parallel bundling stage with per-target plugin
+  isolation, deterministic report order, once-per-build plugin lifecycle hooks,
+  per-target build hooks, and a single `build:done`.
+
 ### Changed
 
+- The optional `@addonova/browser` peer range is now `^0.2.1`.
 - Updated the pinned `guchho` dependency to `1.1.0`.
 - Added a scoped npm override so `@guchho/test@0.0.2` satisfies Guchho's stale
   optional peer range without disabling peer checks globally.

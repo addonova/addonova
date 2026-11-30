@@ -21,6 +21,7 @@ successful output untouched.
 ```bash
 npx addonova dev
 npx addonova dev --browser chrome --browser firefox
+npx addonova dev --browser all
 npx addonova dev --debug
 npx addonova dev --no-color
 ```
@@ -52,7 +53,9 @@ instrumented and prints a warning.
 
 ## Browser launcher
 
-`dev` detects installed browsers and launches each configured target.
+`dev` detects installed browsers and launches each configured target. Chrome,
+Chromium, Edge, Firefox, Opera, and Naver Whale are supported; Opera and Naver
+Whale use the Chromium launcher adapter.
 
 ```ts
 import { defineConfig } from 'addonova';

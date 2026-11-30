@@ -1,6 +1,6 @@
 ---
 title: Browsers and manifest
-description: browsers, manifest, and convertManifest.
+description: browsers, manifestVersion, manifest, and convertManifest.
 ---
 
 # Browsers and manifest
@@ -11,11 +11,14 @@ Type: `BrowserTarget[] | Partial<Record<BrowserTarget, object>>`
 
 Default: `['chrome']`
 
+Valid targets are `chrome`, `chromium`, `edge`, `firefox`, `opera`, and `naver`,
+in that order. `all` is CLI-only and is rejected in config.
+
 Array form:
 
 ```ts
 export default defineConfig({
-  browsers: ['chrome', 'chromium', 'edge', 'firefox'],
+  browsers: ['chrome', 'chromium', 'edge', 'firefox', 'opera', 'naver'],
 });
 ```
 
@@ -34,11 +37,16 @@ export default defineConfig({
         gecko: { id: 'my-extension@example.com' },
       },
     },
+    opera: { manifest_version: 3 },
+    naver: { manifest_version: 3 },
   },
 });
 ```
 
-Overrides may be nested under `manifest`:
+Opera and Naver Whale are Chromium-family, MV3-only targets. An MV2 override for
+either is rejected with `ADDONOVA_CONFIG_MANIFEST`.
+
+Overrides may also be nested under `manifest`:
 
 ```ts
 export default defineConfig({
@@ -47,6 +55,30 @@ export default defineConfig({
   },
 });
 ```
+
+## `manifestVersion`
+
+Type: `2 | 3`
+
+Default: the selected target's default (MV3 for all public targets).
+
+A validated top-level default applied to targets that do not specify a more
+specific manifest version:
+
+```ts
+export default defineConfig({
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
+});
+```
+
+Precedence, from highest to lowest:
+
+1. CLI `--manifest-version`
+2. Per-browser `manifest_version` override
+3. Top-level `manifestVersion`
+4. `manifest.manifest_version` hint
+5. Target default
 
 ## `manifest`
 

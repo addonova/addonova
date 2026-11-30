@@ -11,7 +11,14 @@ import { BROWSER_TARGETS } from '../../src/core/types.ts';
 
 describe('browser target model', () => {
   it('exposes a default and supported manifest versions for every target', () => {
-    expect(BROWSER_TARGETS).toEqual(['chrome', 'chromium', 'edge', 'firefox']);
+    expect(BROWSER_TARGETS).toEqual([
+      'chrome',
+      'chromium',
+      'edge',
+      'firefox',
+      'opera',
+      'naver',
+    ]);
 
     for (const target of BROWSER_TARGETS) {
       const info = getBrowserTargetInfo(target);
@@ -21,7 +28,9 @@ describe('browser target model', () => {
       expect(info.supportedManifestVersions).toContain(
         info.defaultManifestVersion,
       );
-      expect(supportsManifestVersion(target, 2)).toBe(true);
+      expect(supportsManifestVersion(target, 2)).toBe(
+        target !== 'opera' && target !== 'naver',
+      );
       expect(supportsManifestVersion(target, 3)).toBe(true);
       expect(BROWSER_TARGET_INFO[target]).toBe(info);
     }
@@ -33,7 +42,13 @@ describe('browser target model', () => {
     );
     expect(getBrowserTargetInfo('firefox').supportsSidebarAction).toBe(true);
 
-    for (const target of ['chrome', 'chromium', 'edge'] as const) {
+    for (const target of [
+      'chrome',
+      'chromium',
+      'edge',
+      'opera',
+      'naver',
+    ] as const) {
       expect(getBrowserTargetInfo(target).supportsBrowserSpecificSettings).toBe(
         false,
       );

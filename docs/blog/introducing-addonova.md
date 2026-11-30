@@ -5,8 +5,8 @@ description: A tour of the framework, from entrypoints to store archives.
 
 # Introducing Addonova
 
-Addonova is a browser extension framework for Chrome, Chromium, Edge, and
-Firefox. It keeps the familiar WebExtension model and adds convention-based
+Addonova is a browser extension framework for Chrome, Chromium, Edge, Firefox,
+Opera, and Naver Whale. It keeps the familiar WebExtension model and adds convention-based
 entrypoints, per-target manifests, a development loop, and packaging.
 
 ## One project, several browsers
@@ -15,7 +15,8 @@ entrypoints, per-target manifests, a development loop, and packaging.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   manifest: {
     name: 'My Extension',
     version: '1.0.0',

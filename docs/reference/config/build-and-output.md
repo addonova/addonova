@@ -105,8 +105,10 @@ export default defineConfig({
 | `package` | string | `@addonova/browser` | Package to alias in bundle mode. |
 | `define` | boolean | `true` | Define `__ADDONOVA_BROWSER__`. |
 
-External mode keeps the package out of the bundle. Bundle mode aliases the
-package root to the target adapter and sets the target define.
+External mode keeps the package and its known public subpaths out of the bundle.
+Bundle mode aliases the package root to the target adapter and sets the target
+define: Opera maps to `@addonova/browser/opera`, Naver Whale to
+`@addonova/browser/naver`, and Chrome to `@addonova/browser/chrome`.
 
 ## Environment defines
 

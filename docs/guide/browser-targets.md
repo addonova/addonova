@@ -1,11 +1,13 @@
 ---
 title: Browser targets
-description: Build output and manifest behavior for Chrome, Chromium, Edge, and Firefox.
+description: Build output and manifest behavior for all six supported browser targets.
 ---
 
 # Browser targets
 
-Supported targets are `chrome`, `chromium`, `edge`, and `firefox`.
+The public targets are `chrome`, `chromium`, `edge`, `firefox`, `opera`, and
+`naver`, in that order. `all` is a CLI-only expansion to those six targets and is
+not a config value or target type.
 
 | Target | Default | MV2 | MV3 | Notes |
 | --- | --- | --- | --- | --- |
@@ -13,6 +15,11 @@ Supported targets are `chrome`, `chromium`, `edge`, and `firefox`.
 | `chromium` | MV3 | deprecated | supported | Chromium distributions |
 | `edge` | MV3 | deprecated | supported | Microsoft Edge Add-ons |
 | `firefox` | MV3 | supported | supported | `browser_specific_settings`, `sidebar_action` |
+| `opera` | MV3 | unsupported | supported | Chromium family, MV3 only |
+| `naver` | MV3 | unsupported | supported | Naver Whale, Chromium family, MV3 only |
+
+Requesting MV2 for Opera or Naver Whale fails with `ADDONOVA_CONFIG_MANIFEST`.
+There is no Safari target.
 
 ## Output layout
 
@@ -21,7 +28,9 @@ dist/
 ├── chrome/
 ├── chromium/
 ├── edge/
-└── firefox/
+├── firefox/
+├── opera/
+└── naver/
 ```
 
 Building one browser for both manifest versions uses suffixed directories:
@@ -32,17 +41,20 @@ dist/
 └── chrome-mv3/
 ```
 
-Files from different targets are never mixed.
+Files from different targets are never mixed. Bundling runs with bounded
+concurrency, but reports and finalization follow configured target order.
 
 ## Selecting targets
 
 ```bash
 npx addonova build --browser chrome --browser firefox
+npx addonova build --browser all
 ```
 
 ```ts
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
 });
 ```
 
@@ -62,6 +74,14 @@ export default defineConfig({
         gecko: { id: 'my-extension@example.com' },
       },
     },
+    opera: {
+      manifest_version: 3,
+      description: 'Opera build',
+    },
+    naver: {
+      manifest_version: 3,
+      description: 'Naver Whale build',
+    },
   },
 });
 ```
@@ -80,7 +100,9 @@ export default defineConfig({
 });
 ```
 
-Nested manifest fields are deep-merged.
+Nested manifest fields are deep-merged. Manifest version precedence is CLI
+`--manifest-version`, per-browser `manifest_version`, top-level
+`manifestVersion`, a manifest hint, then the target default.
 
 ## Manifest functions
 
@@ -106,6 +128,7 @@ functions.
 
 Firefox is the only target that accepts `browser_specific_settings` and
 `sidebar_action` without a compatibility warning. Fields that are unsupported
-for a target produce `ADDONOVA_MANIFEST_TARGET_FIELD`.
+for a target produce `ADDONOVA_MANIFEST_TARGET_FIELD`. Opera and Naver Whale use
+the Chromium launcher adapter and `chromiumArgs`/`chromiumProfile` settings.
 
 Next: [Development workflow](development-workflow.md).

@@ -40,7 +40,7 @@ export default defineConfig({
 | `entrypoints:resolved` | `{ config, entrypoints, addEntrypoint, removeEntrypoint }` | Final entrypoint pass before the build. |
 | `build:publicAssets` | `{ config, browser, outdir, assets }` | Add generated files. |
 | `build:manifestGenerated` | `{ config, browser, manifest, diagnostics }` | Inspect or mutate the manifest. |
-| `build:done` | `{ config, reports }` | Run after every target build. |
+| `build:done` | `{ config, reports }` | Run once after every target build. |
 | `dev:reload` | `{ config, target, manifestVersion, reason }` | Observe successful dev rebuilds. |
 
 ### Hook order
@@ -50,6 +50,11 @@ Hooks run sequentially:
 1. Hooks registered by configured modules, in `modules` order.
 2. Hooks registered by local `modules/*` files, sorted alphabetically.
 3. Hooks declared in the project configuration.
+
+`config:resolved`, `entrypoints:found`, `entrypoints:resolved`, and `build:done`
+run once per build. `build:publicAssets` and `build:manifestGenerated` run per
+target during finalization; `build:done` receives reports in configured target
+order.
 
 A failing hook stops the build with `ADDONOVA_HOOK_FAILED`, including the hook
 name, owner, and original cause.

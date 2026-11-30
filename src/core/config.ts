@@ -148,6 +148,7 @@ export interface ResolvedBrowserApiConfig {
 export interface AddonovaUserConfig {
   entrypoints?: EntrypointsInput;
   browsers?: readonly BrowserTarget[] | BrowserOverridesInput;
+  manifestVersion?: ManifestVersion;
   manifest?: ManifestInput;
   srcDir?: string;
   entrypointsDir?: string;
@@ -537,6 +538,7 @@ export function normalizeConfig(
     ),
     browsers: normalizeBrowsers(
       userConfig.browsers,
+      userConfig.manifestVersion,
       manifestVersionHint,
       overrides,
       configPath,
@@ -662,6 +664,18 @@ function validateConfigValues(config: AddonovaUserConfig, configPath: string | n
       'ADDONOVA_CONFIG_INVALID',
       'Config "mode" must be "development" or "production".',
       'Use one of the supported build modes.',
+      configPath,
+    );
+  }
+
+  if (
+    config.manifestVersion !== undefined &&
+    !isManifestVersion(config.manifestVersion)
+  ) {
+    throw configError(
+      'ADDONOVA_CONFIG_MANIFEST',
+      'Config "manifestVersion" must be 2 or 3.',
+      'Use a manifest version supported by every selected browser target.',
       configPath,
     );
   }
@@ -1050,6 +1064,7 @@ function normalizeManifest(
 
 function normalizeBrowsers(
   rawBrowsers: AddonovaUserConfig['browsers'],
+  topLevelManifestVersion: ManifestVersion | undefined,
   manifestVersionHint: ManifestVersion | undefined,
   overrides: ConfigOverrides,
   configPath: string | null,
@@ -1101,7 +1116,7 @@ function normalizeBrowsers(
     targetNames = normalizeBrowserList(overrides.browsers, null);
   }
 
-  const defaultManifestVersion = manifestVersionHint;
+  const defaultManifestVersion = topLevelManifestVersion ?? manifestVersionHint;
 
   return targetNames.map((target) => {
     const rawOverride = overrideMap[target] ?? {};

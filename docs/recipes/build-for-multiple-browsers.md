@@ -1,6 +1,6 @@
 ---
 title: Build for multiple browsers
-description: Configure Chrome, Chromium, Edge, and Firefox targets.
+description: Configure Chrome, Chromium, Edge, Firefox, Opera, and Naver Whale targets.
 ---
 
 # Build for multiple browsers
@@ -11,7 +11,8 @@ description: Configure Chrome, Chromium, Edge, and Firefox targets.
 import { defineConfig } from 'addonova';
 
 export default defineConfig({
-  browsers: ['chrome', 'firefox'],
+  browsers: ['chrome', 'firefox', 'opera', 'naver'],
+  manifestVersion: 3,
   manifest: {
     name: 'My Extension',
     version: '1.0.0',
@@ -22,13 +23,22 @@ export default defineConfig({
 
 ```bash
 addonova build
+addonova build --browser all
 ```
+
+`--browser all` is CLI-only and expands to all six public targets: `chrome`,
+`chromium`, `edge`, `firefox`, `opera`, and `naver`.
 
 ```text
 dist/
 ├── chrome/
-└── firefox/
+├── firefox/
+├── opera/
+└── naver/
 ```
+
+Bundling uses bounded parallelism with isolated plugins, while finalization and
+reports follow the configured target order.
 
 ## Per-browser manifest fields
 
@@ -49,6 +59,8 @@ export default defineConfig({
         },
       },
     },
+    opera: { manifest_version: 3 },
+    naver: { manifest_version: 3 },
   },
 });
 ```
@@ -60,26 +72,31 @@ Nested overrides are deep-merged with the base manifest.
 ```ts
 export default defineConfig({
   entrypoints: {
-    popup: { input: 'src/popup/index.html', include: ['chrome', 'edge'] },
+    popup: { input: 'src/popup/index.html', include: ['chrome', 'edge', 'opera'] },
     sidebar: { input: 'src/sidebar/index.html', include: ['firefox'] },
+    whalePage: { input: 'src/whale/index.html', include: ['naver'] },
   },
 });
 ```
 
 ## Manifest versions
 
-All targets default to MV3. Force MV2 for a command:
+All targets default to MV3. Top-level `manifestVersion` is a validated default;
+CLI `--manifest-version` and per-browser overrides take precedence. Force MV2
+for a command that supports it:
 
 ```bash
 addonova build --browser firefox --manifest-version 2
 ```
 
-Per-browser versions come from browser overrides or the manifest.
+Opera and Naver Whale are Chromium-family, MV3-only targets. MV2 for either is
+rejected with `ADDONOVA_CONFIG_MANIFEST`.
 
 ## Validate every target
 
 ```bash
 addonova validate
+addonova validate --browser all
 addonova analyze --browser chrome --browser firefox
 ```
 
@@ -87,9 +104,11 @@ addonova analyze --browser chrome --browser firefox
 
 ```bash
 addonova dev --browser chrome --browser firefox
+addonova dev --browser all
 ```
 
 Each target receives its own output directory, browser process, and reload loop.
+Opera and Naver Whale use the Chromium launcher adapter.
 
 ## Package per target
 
@@ -103,7 +122,8 @@ target. Add `--sources` to include Firefox source archives.
 
 ## Gotchas
 
-- `side_panel` is Chromium-only; Firefox uses `sidebar_action`.
+- `side_panel` is Chromium-family; Firefox uses `sidebar_action`.
 - Firefox extension IDs belong in `browser_specific_settings.gecko.id`.
-- MV2 is deprecated for Chromium targets but still supported.
+- MV2 is deprecated for Chrome, Chromium, and Edge and unsupported for Opera
+  and Naver Whale.
 - Unsupported fields are preserved and diagnosed rather than silently removed.

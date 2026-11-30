@@ -82,7 +82,7 @@ Generated fields:
 
 | Target | Field |
 | --- | --- |
-| Chrome, Chromium, Edge | `side_panel.default_path` |
+| Chrome, Chromium, Edge, Opera, Naver Whale (MV3) | `side_panel.default_path` |
 | Firefox | `sidebar_action.default_panel` |
 
 Firefox needs a sidebar title and icon in the manifest:

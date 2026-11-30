@@ -679,7 +679,13 @@ function installBrowserShim(root: string): void {
     'utf8',
   );
 
-  for (const entry of ['index', 'chrome', 'chromium', 'edge', 'firefox']) {
+  for (const entry of [
+    'index',
+    'chrome',
+    'chromium',
+    'edge',
+    'firefox',
+  ]) {
     writeFileSync(path.join(directory, `${entry}.js`), BROWSER_SHIM_SOURCE, 'utf8');
   }
 }

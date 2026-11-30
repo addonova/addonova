@@ -7,7 +7,7 @@ description: What Addonova is and the model it uses for browser extensions.
 
 Addonova is a build framework for browser extensions. It turns a small project
 tree into complete, browser-specific extension output for Chrome, Chromium,
-Edge, and Firefox.
+Edge, Firefox, Opera, and Naver Whale.
 
 A typical project has entrypoints, a manifest, public assets, and optionally
 modules and hooks:
@@ -36,8 +36,10 @@ npx addonova pack
 
 - Entrypoint discovery from file names and HTML meta tags.
 - Manifest synthesis, deep merging, and per-target overrides.
-- MV2/MV3 conversion and validation for each browser target.
-- JavaScript, TypeScript, HTML, CSS, and asset bundling through Guchho.
+- MV2/MV3 conversion and validation for each browser target, with Opera and
+  Naver Whale locked to MV3.
+- Staged, bounded-parallel JavaScript, TypeScript, HTML, CSS, and asset bundling
+  through Guchho with isolated per-target plugins.
 - Localized manifests from `_locales` sources.
 - Browser launching, watch mode, and extension auto-reload.
 - ZIP, TAR, and TAR.GZ packaging, including Firefox source archives.

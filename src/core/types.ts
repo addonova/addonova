@@ -1,4 +1,11 @@
-export const BROWSER_TARGETS = ['chrome', 'chromium', 'edge', 'firefox'] as const;
+export const BROWSER_TARGETS = [
+  'chrome',
+  'chromium',
+  'edge',
+  'firefox',
+  'opera',
+  'naver',
+] as const;
 
 export type BrowserTarget = (typeof BROWSER_TARGETS)[number];
 
@@ -31,6 +38,8 @@ export const DEFAULT_MANIFEST_VERSION: Readonly<Record<BrowserTarget, ManifestVe
   chromium: 3,
   edge: 3,
   firefox: 3,
+  opera: 3,
+  naver: 3,
 };
 
 const SOURCEMAP_OPTIONS: readonly SourcemapOption[] = [

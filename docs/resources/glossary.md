@@ -9,10 +9,12 @@ description: Terms used throughout the Addonova documentation.
 : The build and development framework documented here.
 
 **Browser target**
-: One of `chrome`, `chromium`, `edge`, or `firefox`.
+: One of `chrome`, `chromium`, `edge`, `firefox`, `opera`, or `naver`. `all` is a
+CLI-only selector for every target, not a target type.
 
 **Manifest version**
-: The WebExtension manifest format, `2` or `3`. All targets default to `3`.
+: The WebExtension manifest format, `2` or `3`. All targets default to `3`;
+Opera and Naver Whale are MV3-only.
 
 **Entrypoint**
 : A script, HTML page, style, or asset that becomes part of an extension build.

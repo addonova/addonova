@@ -27,7 +27,10 @@ export default defineConfig({
 });
 ```
 
-The plugin API is intentionally small. It is not Rollup-compatible.
+`buildStart` and `buildEnd` run once per build; `transform` runs per target with
+an isolated plugin manager. The bundling stage is bounded and parallel, and
+reports are emitted in configured target order. The plugin API is intentionally
+small and is not Rollup-compatible.
 
 ## `modules`
 
@@ -79,6 +82,8 @@ Hook order:
 2. Local modules, alphabetically.
 3. Project configuration hooks.
 
+`config:resolved`, entrypoint hooks, and `build:done` run once. Build hooks run
+per target, with `build:done` receiving the ordered report list once at the end.
 A failing hook stops the build with `ADDONOVA_HOOK_FAILED`.
 
 ## Module options

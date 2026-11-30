@@ -55,8 +55,8 @@ export default defineConfig({
 });
 ```
 
-Keys accept the manifest targets (`chrome`, `chromium`, `edge`, `firefox`) and
-additional launcher targets: `brave`, `arc`, `dia`, `chrome-beta`,
+Keys accept the manifest targets (`chrome`, `chromium`, `edge`, `firefox`,
+`opera`, `naver`) and additional launcher targets: `brave`, `arc`, `dia`, `chrome-beta`,
 `chrome-canary`, `chrome-dev`, `edge-beta`, `edge-canary`, `edge-dev`,
 `firefox-nightly`, `firefox-developer-edition`, and `zen`.
 
@@ -68,7 +68,9 @@ reports an `ADDONOVA_BROWSER_FALLBACK` warning. Set
 ## Profiles
 
 - Default launches use an isolated temporary profile removed on shutdown.
-- `chromiumProfile` and `firefoxProfile` reuse persistent directories.
+- `chromiumProfile` and `firefoxProfile` reuse persistent directories. Opera and
+  Naver Whale use `chromiumProfile` and `chromiumArgs` as Chromium-family
+  targets.
 - `dataPersistence: 'project'` stores profiles under
   `projectDataDir/<target>` (default `.addonova/browser-profiles/<target>`).
 - `dataPersistence: 'user'` stores profiles under

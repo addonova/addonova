@@ -1,6 +1,6 @@
 ---
 title: Addonova Documentation
-description: Next-gen browser extension framework for Chrome, Chromium, Edge, and Firefox.
+description: Next-gen browser extension framework for Chrome, Chromium, Edge, Firefox, Opera, and Naver Whale.
 ---
 
 # Addonova Documentation
@@ -32,7 +32,7 @@ its index, so the whole tree is readable directly on GitHub.
 | [CLI overview](guide/cli-overview.md) | Every command at a glance |
 | [Entrypoints](guide/entrypoints.md) | Conventions and define helpers |
 | [Manifest versions](guide/manifest-versions.md) | MV2/MV3 conversion |
-| [Browser targets](guide/browser-targets.md) | Chrome, Chromium, Edge, Firefox |
+| [Browser targets](guide/browser-targets.md) | Chrome, Chromium, Edge, Firefox, Opera, Naver Whale |
 | [Development workflow](guide/development-workflow.md) | Watch, reload, launch |
 | [Production builds](guide/production-builds.md) | Build, validate, pack |
 | [Hooks and modules](guide/hooks-and-modules.md) | Extend the build |

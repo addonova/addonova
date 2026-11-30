@@ -17,9 +17,13 @@ Production is the default mode for `build`:
 ```bash
 npx addonova build
 npx addonova build --browser chrome --browser firefox
+npx addonova build --browser all
 npx addonova build --browser chrome --no-minify
 npx addonova build --browser chrome --sourcemap=inline
 ```
+
+Bundling runs two targets at a time with isolated plugins; finalization and
+reports follow configured target order.
 
 Override the output directory or config:
 

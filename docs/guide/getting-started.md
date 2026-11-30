@@ -8,7 +8,7 @@ description: Install Addonova, scaffold a project, and run a first build.
 ## Requirements
 
 - Node.js 20 or newer.
-- A Chromium browser, Microsoft Edge, or Firefox for `addonova dev`.
+- Chrome, Chromium, Edge, Firefox, Opera, or Naver Whale for `addonova dev`.
 
 ## Install
 
@@ -54,7 +54,10 @@ Build several targets:
 
 ```bash
 npx addonova build --browser chrome --browser firefox
+npx addonova build --browser all
 ```
+
+`--browser all` is CLI-only and builds the six public targets.
 
 ## Development
 
