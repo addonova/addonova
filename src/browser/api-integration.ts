@@ -4,7 +4,11 @@ import path from 'node:path';
 
 import { AddonovaError } from '../core/errors.ts';
 import type { ResolvedBrowserApiConfig } from '../core/config.ts';
-import type { BrowserTarget } from '../core/types.ts';
+import { DEFAULT_MANIFEST_VERSION } from '../core/types.ts';
+import type {
+  BrowserTarget,
+  ManifestVersion,
+} from '../core/types.ts';
 
 export interface BrowserApiBundlerSettings {
   readonly alias: Readonly<Record<string, string>>;
@@ -24,10 +28,14 @@ export const BROWSER_API_SUBPATHS = [
 export function getBrowserApiBundlerSettings(
   target: BrowserTarget,
   config: ResolvedBrowserApiConfig,
+  manifestVersion: ManifestVersion = DEFAULT_MANIFEST_VERSION[target],
 ): BrowserApiBundlerSettings {
   if (config.mode === 'bundle') {
     const define: Record<string, string> = config.define
-      ? { __ADDONOVA_BROWSER__: JSON.stringify(target) }
+      ? {
+          __ADDONOVA_BROWSER__: JSON.stringify(target),
+          __ADDONOVA_MANIFEST_VERSION__: String(manifestVersion),
+        }
       : {};
 
     return {
