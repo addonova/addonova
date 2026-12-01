@@ -60,5 +60,6 @@ console.log(import.meta.env.BROWSER);
 
 ## Build-time target defines
 
-In bundle mode, `__ADDONOVA_BROWSER__` is defined as the target name. Disable it
+In bundle mode, `__ADDONOVA_BROWSER__` is defined as the target name and
+`__ADDONOVA_MANIFEST_VERSION__` as the resolved manifest version. Disable both
 with `browserApi: { mode: 'bundle', define: false }`.
