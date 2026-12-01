@@ -2,6 +2,7 @@ import { describe, expect, it } from '@guchho/test';
 
 import {
   guchhoAdapter,
+  stripModulePathComments,
   toGuchhoOptions,
 } from '../../src/bundler/guchho.ts';
 import { AddonovaError } from '../../src/core/errors.ts';
@@ -90,6 +91,28 @@ describe('guchho adapter', () => {
   it('forwards the in-memory write flag', () => {
     expect(toGuchhoOptions({ ...baseInput, write: false }).write).toBe(false);
     expect(toGuchhoOptions(baseInput).write).toBeUndefined();
+  });
+
+  it('strips generated JavaScript path comments and records their lines', () => {
+    const result = stripModulePathComments(
+      '// preserved by the author\n  // node_modules/pkg/index.js\nconst value = 1;\n',
+      'js',
+    );
+
+    expect(result.code).toBe(
+      '// preserved by the author\nconst value = 1;\n',
+    );
+    expect([...result.removedLines]).toEqual([2]);
+  });
+
+  it('strips generated CSS path comments and records their lines', () => {
+    const result = stripModulePathComments(
+      '/* src/entrypoints/popup/style.css */\n/* preserved by the author */\nbody {}\n',
+      'css',
+    );
+
+    expect(result.code).toBe('/* preserved by the author */\nbody {}\n');
+    expect([...result.removedLines]).toEqual([1]);
   });
 
   it('rejects builds without entrypoints', async () => {
