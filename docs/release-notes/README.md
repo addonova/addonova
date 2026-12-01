@@ -7,6 +7,7 @@ description: Changes by Addonova version.
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [1.1.0](v1.1.0.md) | 2026-12-01 | Six browser targets, `manifestVersion` validation, bundle-mode defines, parallel builds. |
 | [1.0.6](v1.0.6.md) | 2026-11-10 | Browser API modes, bundle-mode mapping, richer build summaries. |
 
 The repository `CHANGELOG.md` is the source of truth. Pages here summarize
