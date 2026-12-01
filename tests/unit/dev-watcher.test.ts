@@ -29,6 +29,7 @@ const config: ResolvedConfig = {
   publicDir: path.join(root, 'public'),
   mode: 'development',
   minify: false,
+  removeComments: false,
   sourcemap: true,
   browserApi: {
     mode: 'external',
