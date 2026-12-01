@@ -168,6 +168,7 @@ export default defineConfig({
   publicDir: 'public',
   mode: 'production',
   minify: true,
+  removeComments: false,
   sourcemap: false,
   browserApi: 'bundle',
   convertManifest: true,
@@ -209,6 +210,7 @@ export default defineConfig({
 | `publicDir` | string | `public` | Files copied after a successful build. |
 | `mode` | `development` or `production` | `production` | Build mode. `dev` defaults to development. |
 | `minify` | boolean | production | Enables JavaScript, CSS, and HTML minification. |
+| `removeComments` | boolean | `false` | Removes generated module-path comments from JavaScript and CSS output and adjusts source maps. |
 | `sourcemap` | boolean or mode | development | `true`, `false`, `inline`, `external`, `linked`, `both`, or `none`. |
 | `browserApi` | mode or object | `'external'` | How `@addonova/browser` is handled. `'external'` keeps it external; `'bundle'` aliases and bundles the target adapter and defines its target and manifest version. The object form is `{ mode, package, define }`. |
 | `webExt.disabled` | boolean | `false` | Disable automatic browser launching during `dev`. |
