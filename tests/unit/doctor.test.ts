@@ -166,6 +166,7 @@ function createConfig(
       sources: null,
     },
     ...overrides,
+    removeComments: overrides.removeComments ?? false,
   };
 }
 
