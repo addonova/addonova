@@ -49,6 +49,7 @@ export default defineConfig({
 | `publicDir` | string | `public` | [Build and output](build-and-output.md) |
 | `mode` | `development` or `production` | `production` | [Build and output](build-and-output.md) |
 | `minify` | boolean | by mode | [Build and output](build-and-output.md) |
+| `removeComments` | boolean | `false` | [Build and output](build-and-output.md) |
 | `sourcemap` | boolean or mode | by mode | [Build and output](build-and-output.md) |
 | `browserApi` | mode or object | `external` | [Build and output](build-and-output.md) |
 | `webExt` | object | `{}` | [webExt](web-ext.md) |
