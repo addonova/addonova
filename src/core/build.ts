@@ -286,6 +286,7 @@ export function toBundlerBuildInput(
   const browserApi = getBrowserApiBundlerSettings(
     browser.target,
     config.browserApi,
+    browser.manifestVersion,
   );
   const env = loadBuildEnv({
     root: config.root,
