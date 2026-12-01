@@ -318,6 +318,7 @@ export function toBundlerBuildInput(
     treeShaking: config.mode === 'production',
     minify: config.minify,
     minifyHtml: config.minify,
+    removeComments: config.removeComments,
     sourcemap: config.sourcemap,
     metafile: true,
     ...(Object.keys(alias).length === 0 ? {} : { alias }),
