@@ -39,7 +39,7 @@ afterEach(() => {
 
 describe('browser API integration', () => {
   it('externalizes the root and every known subpath in external mode', () => {
-    const settings = getBrowserApiBundlerSettings('chrome', externalConfig);
+    const settings = getBrowserApiBundlerSettings('chrome', externalConfig, 3);
 
     expect(settings.alias).toEqual({});
     expect(settings.define).toEqual({});
@@ -52,31 +52,33 @@ describe('browser API integration', () => {
   });
 
   it('aliases the root to the target subpath in bundle mode', () => {
-    const settings = getBrowserApiBundlerSettings('firefox', bundleConfig);
+    const settings = getBrowserApiBundlerSettings('firefox', bundleConfig, 3);
 
     expect(settings.alias).toEqual({
       '@addonova/browser': '@addonova/browser/firefox',
     });
     expect(settings.define).toEqual({
       __ADDONOVA_BROWSER__: '"firefox"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
     });
     expect(settings.external).toEqual([]);
   });
 
   it('aliases Chrome bundle builds to the Chrome subpath', () => {
-    const settings = getBrowserApiBundlerSettings('chrome', bundleConfig);
+    const settings = getBrowserApiBundlerSettings('chrome', bundleConfig, 3);
 
     expect(settings.alias).toEqual({
       '@addonova/browser': '@addonova/browser/chrome',
     });
     expect(settings.define).toEqual({
       __ADDONOVA_BROWSER__: '"chrome"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
     });
   });
 
   it('aliases Opera and Naver bundle builds to their own subpaths', () => {
-    const opera = getBrowserApiBundlerSettings('opera', bundleConfig);
-    const naver = getBrowserApiBundlerSettings('naver', bundleConfig);
+    const opera = getBrowserApiBundlerSettings('opera', bundleConfig, 3);
+    const naver = getBrowserApiBundlerSettings('naver', bundleConfig, 3);
 
     expect(opera.alias).toEqual({
       '@addonova/browser': '@addonova/browser/opera',
@@ -84,15 +86,43 @@ describe('browser API integration', () => {
     expect(naver.alias).toEqual({
       '@addonova/browser': '@addonova/browser/naver',
     });
-    expect(opera.define).toEqual({ __ADDONOVA_BROWSER__: '"opera"' });
-    expect(naver.define).toEqual({ __ADDONOVA_BROWSER__: '"naver"' });
+    expect(opera.define).toEqual({
+      __ADDONOVA_BROWSER__: '"opera"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
+    });
+    expect(naver.define).toEqual({
+      __ADDONOVA_BROWSER__: '"naver"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
+    });
+  });
+
+  it('defaults the manifest version to the target default', () => {
+    const settings = getBrowserApiBundlerSettings('firefox', bundleConfig);
+
+    expect(settings.define).toEqual({
+      __ADDONOVA_BROWSER__: '"firefox"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
+    });
+  });
+
+  it('defines the resolved manifest version in bundle mode', () => {
+    const settings = getBrowserApiBundlerSettings('firefox', bundleConfig, 2);
+
+    expect(settings.define).toEqual({
+      __ADDONOVA_BROWSER__: '"firefox"',
+      __ADDONOVA_MANIFEST_VERSION__: '2',
+    });
   });
 
   it('omits the compile-time definition when disabled', () => {
-    const settings = getBrowserApiBundlerSettings('edge', {
-      ...bundleConfig,
-      define: false,
-    });
+    const settings = getBrowserApiBundlerSettings(
+      'edge',
+      {
+        ...bundleConfig,
+        define: false,
+      },
+      3,
+    );
 
     expect(settings.alias).toEqual({
       '@addonova/browser': '@addonova/browser/edge',
@@ -106,13 +136,14 @@ describe('browser API integration', () => {
       packageName: '@example/browser-api',
       define: true,
     };
-    const settings = getBrowserApiBundlerSettings('chromium', config);
+    const settings = getBrowserApiBundlerSettings('chromium', config, 3);
 
     expect(settings.alias).toEqual({
       '@example/browser-api': '@example/browser-api/chromium',
     });
     expect(settings.define).toEqual({
       __ADDONOVA_BROWSER__: '"chromium"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
     });
   });
 
@@ -122,7 +153,7 @@ describe('browser API integration', () => {
       packageName: '@example/browser-api',
       define: false,
     };
-    const settings = getBrowserApiBundlerSettings('chrome', config);
+    const settings = getBrowserApiBundlerSettings('chrome', config, 3);
 
     expect(settings.alias).toEqual({
       '@example/browser-api': '@example/browser-api/chrome',
