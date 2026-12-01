@@ -25,6 +25,9 @@ All notable changes to `addonova` are documented here.
 - Builds now run a bounded parallel bundling stage with per-target plugin
   isolation, deterministic report order, once-per-build plugin lifecycle hooks,
   per-target build hooks, and a single `build:done`.
+- Added `removeComments` to remove generated module-path comments from
+  JavaScript and CSS output while preserving authored comments and updating
+  source maps.
 
 ### Changed
 
