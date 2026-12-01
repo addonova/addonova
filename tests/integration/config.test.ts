@@ -307,6 +307,31 @@ describe('configuration resolution', () => {
     );
   });
 
+  it('defaults removeComments to false and accepts an explicit value', async () => {
+    const defaultRoot = createProject({});
+    const enabledRoot = createProject({
+      'addonova.config.ts': `export default { removeComments: true };\n`,
+    });
+
+    expect((await resolveProjectConfig({ cwd: defaultRoot })).removeComments).toBe(
+      false,
+    );
+    expect((await resolveProjectConfig({ cwd: enabledRoot })).removeComments).toBe(
+      true,
+    );
+  });
+
+  it('rejects invalid removeComments configuration', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default { removeComments: 'yes' };\n`,
+    });
+
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: root }),
+      'ADDONOVA_CONFIG_INVALID',
+    );
+  });
+
   it('rejects invalid icon configuration', async () => {
     const badShape = createProject({
       'addonova.config.ts': `export default { icons: true };\n`,
