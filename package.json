@@ -59,7 +59,7 @@
     "jiti": "^2.7.0"
   },
   "peerDependencies": {
-    "@addonova/browser": "^0.2.1"
+    "@addonova/browser": "^0.2.2"
   },
   "peerDependenciesMeta": {
     "@addonova/browser": {
