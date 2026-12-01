@@ -53,11 +53,13 @@ console.log(target, __ADDONOVA_BROWSER__);
     expect(chrome).toContain('chrome');
     expect(chrome).not.toContain('firefox-adapter');
     expect(chrome).not.toContain('__ADDONOVA_BROWSER__');
+    expect(chrome).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
 
     expect(firefox).toContain('firefox-adapter');
     expect(firefox).toContain('firefox');
     expect(firefox).not.toContain('chrome-adapter');
     expect(firefox).not.toContain('__ADDONOVA_BROWSER__');
+    expect(firefox).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
   }, 60_000);
 
   it('aliases Opera and Naver bundle builds to their full target entries', async () => {
@@ -89,7 +91,9 @@ console.log(target, __ADDONOVA_BROWSER__);
     expect(opera).toContain('opera-adapter');
     expect(naver).toContain('naver-adapter');
     expect(opera).not.toContain('__ADDONOVA_BROWSER__');
+    expect(opera).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
     expect(naver).not.toContain('__ADDONOVA_BROWSER__');
+    expect(naver).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
   }, 60_000);
 
   it('keeps the Chrome entry for MV2 bundle builds', async () => {
@@ -116,6 +120,7 @@ console.log(target);
 
     expect(chrome).toContain('chrome-adapter');
     expect(chrome).toContain('chrome');
+    expect(chrome).not.toContain('__ADDONOVA_MANIFEST_VERSION__');
   }, 60_000);
 
   it('leaves the runtime package external in external mode', async () => {
