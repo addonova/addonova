@@ -16,6 +16,7 @@ import type {
   EntryPoint,
   Loader,
   Message,
+  OutputBundle,
   Plugin,
   PluginContext,
 } from 'guchho';
@@ -87,9 +88,14 @@ export const guchhoAdapter: BundlerAdapter = {
 
 function toGuchhoBuildOptions(input: BundlerBuildInput): BuildOptions {
   const options = toGuchhoOptions(input);
+  const plugins: Plugin[] = (input.transforms ?? []).map(createTransformPlugin);
 
-  if (input.transforms !== undefined && input.transforms.length > 0) {
-    options.plugins = input.transforms.map(createTransformPlugin);
+  if (input.removeComments === true) {
+    plugins.push(createRemoveCommentsPlugin());
+  }
+
+  if (plugins.length > 0) {
+    options.plugins = plugins;
   }
 
   return options;
@@ -253,6 +259,136 @@ function createTransformPlugin(transform: BundlerTransform): Plugin {
       }
     },
   };
+}
+
+const JS_MODULE_PATH_COMMENT = /^[ \t]*\/\/ (?:node_modules|src|assets)[\\/].*$/;
+const CSS_MODULE_PATH_COMMENT =
+  /^[ \t]*\/\*\s*(?:node_modules|src|assets)[\\/].*?\*\/[ \t]*$/;
+const INLINE_SOURCE_MAP =
+  /\/\/# sourceMappingURL=data:application\/json(?:;charset=[^;,]+)?;base64,([A-Za-z0-9+/=]+)/g;
+
+export function stripModulePathComments(
+  code: string,
+  language: 'js' | 'css',
+): { code: string; removedLines: ReadonlySet<number> } {
+  const pattern =
+    language === 'css' ? CSS_MODULE_PATH_COMMENT : JS_MODULE_PATH_COMMENT;
+  const lines = code.split('\n');
+  const kept: string[] = [];
+  const removedLines = new Set<number>();
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    const content = line.replace(/\r$/, '');
+
+    if (pattern.test(content)) {
+      removedLines.add(index + 1);
+      continue;
+    }
+
+    kept.push(line);
+  }
+
+  return { code: kept.join('\n'), removedLines };
+}
+
+function createRemoveCommentsPlugin(): Plugin {
+  return {
+    name: 'addonova:remove-comments',
+    generateBundle(_options, bundle) {
+      for (const [fileName, entry] of Object.entries(bundle)) {
+        if (entry.type === 'chunk') {
+          const language = fileName.endsWith('.css') ? 'css' : 'js';
+          const stripped = stripModulePathComments(entry.code, language);
+
+          if (stripped.removedLines.size === 0) {
+            continue;
+          }
+
+          entry.code = adjustInlineSourceMap(stripped.code, stripped.removedLines);
+          adjustSourceMapAsset(bundle, fileName, stripped.removedLines);
+          continue;
+        }
+
+        if (entry.type === 'asset' && fileName.endsWith('.css')) {
+          const stripped = stripModulePathComments(
+            sourceToString(entry.source),
+            'css',
+          );
+
+          if (stripped.removedLines.size === 0) {
+            continue;
+          }
+
+          entry.source = stripped.code;
+          adjustSourceMapAsset(bundle, fileName, stripped.removedLines);
+        }
+      }
+    },
+  };
+}
+
+function adjustSourceMapAsset(
+  bundle: OutputBundle,
+  fileName: string,
+  removedLines: ReadonlySet<number>,
+): void {
+  const mapEntry = bundle[`${fileName}.map`];
+
+  if (mapEntry === undefined || mapEntry.type !== 'asset') {
+    return;
+  }
+
+  try {
+    const map = JSON.parse(sourceToString(mapEntry.source));
+    mapEntry.source = JSON.stringify(adjustSourceMap(map, removedLines));
+  } catch {
+    return;
+  }
+}
+
+function adjustInlineSourceMap(
+  code: string,
+  removedLines: ReadonlySet<number>,
+): string {
+  return code.replace(INLINE_SOURCE_MAP, (match, encoded: string) => {
+    try {
+      const map = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
+      const adjusted = JSON.stringify(adjustSourceMap(map, removedLines));
+
+      return match.replace(
+        encoded,
+        Buffer.from(adjusted, 'utf8').toString('base64'),
+      );
+    } catch {
+      return match;
+    }
+  });
+}
+
+function adjustSourceMap(
+  map: unknown,
+  removedLines: ReadonlySet<number>,
+): unknown {
+  if (removedLines.size === 0 || typeof map !== 'object' || map === null) {
+    return map;
+  }
+
+  const record = map as Record<string, unknown>;
+
+  if (typeof record.mappings !== 'string') {
+    return map;
+  }
+
+  const mappings = record.mappings
+    .split(';')
+    .filter((_line, index) => !removedLines.has(index + 1));
+
+  return { ...record, mappings: mappings.join(';') };
+}
+
+function sourceToString(source: string | Uint8Array): string {
+  return typeof source === 'string' ? source : Buffer.from(source).toString('utf8');
 }
 
 function transformNames(
