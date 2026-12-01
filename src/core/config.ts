@@ -157,6 +157,7 @@ export interface AddonovaUserConfig {
   outdir?: string;
   publicDir?: string;
   minify?: boolean;
+  removeComments?: boolean;
   sourcemap?: SourcemapOption;
   mode?: BuildMode;
   browserApi?: BrowserApiMode | AddonovaBrowserApiConfig;
@@ -214,6 +215,7 @@ export interface ResolvedConfig {
   publicDir: string;
   mode: BuildMode;
   minify: boolean;
+  removeComments: boolean;
   sourcemap: SourcemapOption;
   browserApi: ResolvedBrowserApiConfig;
   webExt: ResolvedWebExtConfig;
@@ -558,6 +560,7 @@ export function normalizeConfig(
     publicDir: path.resolve(root, userConfig.publicDir ?? 'public'),
     mode,
     minify: overrides.minify ?? userConfig.minify ?? mode === 'production',
+    removeComments: userConfig.removeComments ?? false,
     sourcemap:
       overrides.sourcemap ??
       userConfig.sourcemap ??
@@ -645,6 +648,18 @@ function validateConfigValues(config: AddonovaUserConfig, configPath: string | n
     throw configError(
       'ADDONOVA_CONFIG_INVALID',
       'Config "minify" must be true or false.',
+      'Use a boolean value.',
+      configPath,
+    );
+  }
+
+  if (
+    config.removeComments !== undefined &&
+    typeof config.removeComments !== 'boolean'
+  ) {
+    throw configError(
+      'ADDONOVA_CONFIG_INVALID',
+      'Config "removeComments" must be true or false.',
       'Use a boolean value.',
       configPath,
     );
