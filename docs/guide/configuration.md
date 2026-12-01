@@ -49,6 +49,7 @@ works at runtime.
 | `publicDir` | string | `public` | Files copied into each target. |
 | `mode` | `development` or `production` | `production` | Build mode. |
 | `minify` | boolean | by mode | JavaScript, CSS, and HTML minification. |
+| `removeComments` | boolean | `false` | Remove generated module-path comments from JS and CSS output. |
 | `sourcemap` | boolean or mode | by mode | `inline`, `external`, `linked`, `both`, or `none`. |
 | `browserApi` | mode or object | `external` | How `@addonova/browser` is handled. |
 | `webExt` | object | `{}` | Browser launcher settings. |
