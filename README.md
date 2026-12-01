@@ -210,7 +210,7 @@ export default defineConfig({
 | `mode` | `development` or `production` | `production` | Build mode. `dev` defaults to development. |
 | `minify` | boolean | production | Enables JavaScript, CSS, and HTML minification. |
 | `sourcemap` | boolean or mode | development | `true`, `false`, `inline`, `external`, `linked`, `both`, or `none`. |
-| `browserApi` | mode or object | `'external'` | How `@addonova/browser` is handled. `'external'` keeps it external; `'bundle'` aliases and bundles the target adapter. The object form is `{ mode, package, define }`. |
+| `browserApi` | mode or object | `'external'` | How `@addonova/browser` is handled. `'external'` keeps it external; `'bundle'` aliases and bundles the target adapter and defines its target and manifest version. The object form is `{ mode, package, define }`. |
 | `webExt.disabled` | boolean | `false` | Disable automatic browser launching during `dev`. |
 | `webExt.binaries` | object | `{}` | Custom browser executables keyed by target: `chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`, plus `brave`, `arc`, `dia`, `chrome-beta`, `chrome-canary`, `chrome-dev`, `edge-beta`, `edge-canary`, `edge-dev`, `firefox-nightly`, `firefox-developer-edition`, and `zen`. Missing targets fall back to the same browser family. |
 | `webExt.chromiumArgs` | string[] | `[]` | Extra arguments for Chromium-based browsers. Required launcher flags are protected. |
@@ -239,13 +239,15 @@ export default defineConfig({
   package is resolved by the extension host or a later build step, and it is not
   required while Addonova builds.
 - `bundle` aliases `@addonova/browser` to `@addonova/browser/<target>`, sets
-  `__ADDONOVA_BROWSER__` to the target, and bundles only that adapter. Opera and
-  Naver Whale map to `@addonova/browser/opera` and `@addonova/browser/naver`.
-  The package must be installed in the project.
+  `__ADDONOVA_BROWSER__` to the target and `__ADDONOVA_MANIFEST_VERSION__` to the
+  resolved manifest version, and bundles only that adapter. Opera and Naver Whale
+  map to `@addonova/browser/opera` and `@addonova/browser/naver`. The package must
+  be installed in the project.
 
 Alias and externalization are mutually exclusive. The object form supports
 `{ mode, package, define }`, where `package` defaults to `@addonova/browser` and
-`define` defaults to `true` in bundle mode.
+`define` defaults to `true` in bundle mode. Setting `define: false` omits both
+compile-time defines.
 
 CLI options override configuration values. Browser overrides may be written as a
 direct object or nested under `manifest`:
@@ -338,10 +340,15 @@ ones: `.env`, `.env.local`, `.env.<mode>`, `.env.<mode>.local`, `.env.<browser>`
 `import.meta.env`, alongside `MODE`, `DEV`, `PROD`, `BROWSER`, and
 `MANIFEST_VERSION`.
 
+In `browserApi: 'bundle'` mode, Addonova also defines `__ADDONOVA_BROWSER__` as
+the target and `__ADDONOVA_MANIFEST_VERSION__` as the resolved manifest version.
+Use `browserApi: { mode: 'bundle', define: false }` to omit both.
+
 ## CLI reference
 
 ```bash
 addonova <command> [options]
+addonova init [directory] [options]
 ```
 
 Commands:
@@ -750,8 +757,9 @@ Important integration details:
 
 - Script builds use one `format` per build. Extension scripts default to `iife`,
   `bundle: true`, and `splitting: false`.
-- `browserApi: 'bundle'` maps to a Guchho alias and `define`; external mode maps
-  to Guchho `external` entries instead. The two are never combined.
+- `browserApi: 'bundle'` maps to a Guchho alias and the `__ADDONOVA_BROWSER__` and
+  `__ADDONOVA_MANIFEST_VERSION__` defines; external mode maps to Guchho `external`
+  entries instead. The two are never combined.
 - HTML-referenced files are emitted under `assets/` and references are rewritten
   by Guchho.
 - Addonova runs the bundling stage with bounded concurrency (two targets at a
@@ -976,15 +984,16 @@ For each target, Addonova maps the package root:
 @addonova/browser -> @addonova/browser/<chrome|chromium|edge|firefox|opera|naver>
 ```
 
-It also sets `__ADDONOVA_BROWSER__` to the
-same target. Only the selected adapter is reachable, so API-level tree shaking
-removes unrelated modules. The package must be installed in the project;
-otherwise the build fails with `ADDONOVA_BROWSER_API_NOT_FOUND`.
+It also sets `__ADDONOVA_BROWSER__` to the same target and
+`__ADDONOVA_MANIFEST_VERSION__` to the resolved manifest version (`2` or `3`).
+Only the selected adapter is reachable, so API-level tree shaking removes
+unrelated modules. The package must be installed in the project; otherwise the
+build fails with `ADDONOVA_BROWSER_API_NOT_FOUND`.
 
 Application code should import from the package root. Do not import target
 subpaths directly when using bundle mode. The object form is
-`{ mode, package, define }`; set `define: false` to skip the compile-time
-definition.
+`{ mode, package, define }`; set `define: false` to skip both compile-time
+defines.
 
 Addonova `1.0.x` targets `@addonova/browser ^0.2.1`. That release adds typed
 storage items, type-safe messaging and proxy services, content-script context
@@ -1026,4 +1035,4 @@ and UI helpers, i18n helpers, and a fake browser with a Vitest plugin. See the
 
 ## License
 
-MIT
+Addonova is licensed under **MIT**. Copyright © [CodeHemu](https://github.com/code-hemu).
