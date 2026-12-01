@@ -75,7 +75,6 @@ Addonova converts supported fields in both directions.
 - Background service workers and scripts.
 - Host permissions (`host_permissions` and `permissions`).
 - Web accessible resources.
-- Restricted permissions that differ by version.
 
 Unsupported fields are preserved and diagnosed, never silently removed.
 
