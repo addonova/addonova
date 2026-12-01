@@ -1,6 +1,6 @@
 ---
 title: Build and output
-description: outdir, publicDir, mode, minify, sourcemap, and browserApi.
+description: outdir, publicDir, mode, minify, removeComments, sourcemap, and browserApi.
 ---
 
 # Build and output
@@ -52,6 +52,21 @@ Default: `true` in production, `false` in development.
 ```ts
 export default defineConfig({
   minify: false,
+});
+```
+
+## `removeComments`
+
+Type: `boolean` - default `false`.
+
+Removes bundler-generated module-path comments such as
+`// node_modules/@addonova/browser/dist/shared/capabilities.js` in JavaScript and
+`/* src/entrypoints/popup/style.css */` in CSS. Authored comments and code
+formatting are preserved. Source maps are updated to match the shorter output.
+
+```ts
+export default defineConfig({
+  removeComments: true,
 });
 ```
 
