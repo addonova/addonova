@@ -14,7 +14,7 @@ extension self-contained and tree-shakes other target adapters.
 npm install @addonova/browser
 ```
 
-Addonova `1.0.x` targets `@addonova/browser ^0.2.1`.
+Addonova `1.1.x` targets `@addonova/browser ^0.2.1`.
 
 ## Enable bundle mode
 
