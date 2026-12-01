@@ -64,7 +64,9 @@ bundle mode. Addonova maps the package root per target:
 Opera maps to `@addonova/browser/opera` and Naver Whale maps to
 `@addonova/browser/naver`. Application code does not need to change its imports.
 
-It also defines `__ADDONOVA_BROWSER__` as the target unless `define` is `false`.
+It also defines `__ADDONOVA_BROWSER__` as the target and
+`__ADDONOVA_MANIFEST_VERSION__` as the resolved manifest version unless `define`
+is `false`.
 
 ## Verify
 
