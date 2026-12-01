@@ -53,8 +53,8 @@ For each target, Addonova maps:
 
 Opera maps to `@addonova/browser/opera` and Naver Whale maps to
 `@addonova/browser/naver`. Addonova also defines `__ADDONOVA_BROWSER__` as the
-target name. Only the selected adapter is reachable, so unused target modules
-are tree-shaken.
+target name and `__ADDONOVA_MANIFEST_VERSION__` as the resolved manifest version.
+Only the selected adapter is reachable, so unused target modules are tree-shaken.
 
 The package must be installed in the project. Otherwise the build fails with
 `ADDONOVA_BROWSER_API_NOT_FOUND`.
@@ -71,8 +71,8 @@ export default defineConfig({
 });
 ```
 
-Set `define: false` to skip the compile-time target define. Alias and
-externalization are mutually exclusive.
+Set `define: false` to skip the compile-time target and manifest-version
+defines. Alias and externalization are mutually exclusive.
 
 ## Import rules
 
