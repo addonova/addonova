@@ -24,7 +24,7 @@ forms are supported.
 | `name.html` | page | generic extension page |
 | `name.ts`, `name.js` | script | no manifest role |
 | `name.css` | style | no manifest role |
-| other files | asset | no manifest role |
+| other files | not discovered | None; configure explicitly as an asset. |
 
 A directory entry uses its parent name:
 
