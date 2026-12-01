@@ -16,22 +16,24 @@ Add Addonova to a project:
 
 ```bash
 npm install --save-dev addonova
-npm install @addonova/browser
 ```
 
 Or scaffold a complete project:
 
 ```bash
-npx addonova init my-extension
+npx addonova@latest init my-extension
 cd my-extension
 npm install
 ```
 
-Bundled templates are `vanilla-ts`, `vanilla-js`, and `react`. Use a remote
-template with a `gh:` source:
+`init` does not install dependencies. Bundled templates already include
+`@addonova/browser` and enable bundle mode.
+
+Bundled templates are `vanilla-ts` (alias `vanilla`), `vanilla-js`, and `react`.
+Use a remote template with a `gh:` source:
 
 ```bash
-npx addonova init my-extension --template gh:owner/repo/path#ref
+npx addonova@latest init my-extension --template gh:owner/repo/path#ref
 ```
 
 ## First build
@@ -57,7 +59,9 @@ npx addonova build --browser chrome --browser firefox
 npx addonova build --browser all
 ```
 
-`--browser all` is CLI-only and builds the six public targets.
+`--browser all` is CLI-only and builds the six public targets: `chrome`,
+`chromium`, `edge`, `firefox`, `opera`, and `naver`. Opera and Naver Whale are
+MV3-only.
 
 ## Development
 
@@ -66,7 +70,8 @@ npx addonova dev
 ```
 
 `dev` watches the project, rebuilds on change, launches each configured
-browser, and reloads the extension after successful rebuilds.
+browser unless `webExt.disabled` is true, and reloads the extension after
+successful rebuilds.
 
 ## Package
 
@@ -74,7 +79,8 @@ browser, and reloads the extension after successful rebuilds.
 npx addonova pack
 ```
 
-Archives are written beside the output unless `pack.outFile` is configured.
-For Firefox review, add `--sources` or set `pack.sources`.
+Archives are written to `dist/` (or the configured `outdir`) with a derived
+target name unless `pack.outFile` is configured. For Firefox review, add
+`--sources` or set `pack.sources`; source archives require a Firefox target.
 
 Next: [Core concepts](core-concepts.md).
