@@ -103,12 +103,12 @@ export default defineConfig({
 | --- | --- | --- | --- |
 | `mode` | `external` or `bundle` | `external` | Integration mode. |
 | `package` | string | `@addonova/browser` | Package to alias in bundle mode. |
-| `define` | boolean | `true` | Define `__ADDONOVA_BROWSER__`. |
+| `define` | boolean | `true` | Define `__ADDONOVA_BROWSER__` and `__ADDONOVA_MANIFEST_VERSION__`. |
 
 External mode keeps the package and its known public subpaths out of the bundle.
 Bundle mode aliases the package root to the target adapter and sets the target
-define: Opera maps to `@addonova/browser/opera`, Naver Whale to
-`@addonova/browser/naver`, and Chrome to `@addonova/browser/chrome`.
+and manifest-version defines: Opera maps to `@addonova/browser/opera`, Naver
+Whale to `@addonova/browser/naver`, and Chrome to `@addonova/browser/chrome`.
 
 ## Environment defines
 
