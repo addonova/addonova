@@ -18,7 +18,7 @@ earlier ones:
 6. `.env.<browser>.local`
 
 `<mode>` is `development` or `production`. `<browser>` is `chrome`, `chromium`,
-`edge`, or `firefox`.
+`edge`, `firefox`, `opera`, or `naver`.
 
 ## Exposed to `import.meta.env`
 
