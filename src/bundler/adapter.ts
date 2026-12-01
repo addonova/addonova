@@ -31,6 +31,7 @@ export interface BundlerBuildInput {
   treeShaking?: boolean;
   minify?: boolean;
   minifyHtml?: boolean;
+  removeComments?: boolean;
   sourcemap?: SourcemapOption;
   target?: string | readonly string[];
   define?: Readonly<Record<string, string>>;
