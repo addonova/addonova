@@ -82,7 +82,7 @@ defines. Alias and externalization are mutually exclusive.
 
 ## Version range
 
-Addonova `1.0.x` targets `@addonova/browser ^0.2.1`. That release adds typed
+Addonova `1.1.x` targets `@addonova/browser ^0.2.1`. That release adds typed
 storage, type-safe messaging and proxy services, content-script context and UI
 helpers, i18n helpers, and fake-browser testing utilities.
 
