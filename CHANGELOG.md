@@ -3,7 +3,7 @@
 All notable changes to `addonova` are documented here.
 
 
-## [Unreleased]
+## [1.1.0] - 2026-12-01
 
 ### Added
 
@@ -18,6 +18,8 @@ All notable changes to `addonova` are documented here.
   them fail with `ADDONOVA_CONFIG_MANIFEST`.
 - Bundle mode now aliases Opera and Naver Whale to the external
   `@addonova/browser/opera` and `@addonova/browser/naver` subpaths.
+- Bundle mode defines `__ADDONOVA_MANIFEST_VERSION__` alongside
+  `__ADDONOVA_BROWSER__`; `define: false` disables both.
 - The native launcher detects and launches Opera and Naver Whale, with
   same-family binary fallback and `webExt.binaries` keys for both targets.
 - Builds now run a bounded parallel bundling stage with per-target plugin
@@ -31,6 +33,8 @@ All notable changes to `addonova` are documented here.
 - Added a scoped npm override so `@guchho/test@0.0.2` satisfies Guchho's stale
   optional peer range without disabling peer checks globally.
 
+
+## [1.0.9]
 
 ### Fixed
 
