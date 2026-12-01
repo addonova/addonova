@@ -62,6 +62,76 @@ console.log(message);
     expect(background.split('\n').length).toBeGreaterThan(2);
   }, 30_000);
 
+  it('removes generated path comments and updates source map lines', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  entrypoints: {
+    background: 'src/background.ts',
+    popup: 'src/popup/index.html',
+  },
+  manifest: { name: 'Comment Removal Demo', version: '1.0.0' },
+  minify: false,
+  removeComments: true,
+  sourcemap: true,
+};
+`,
+      'src/shared.ts': `export const marker = 'shared-marker';\n`,
+      'src/background.ts': `// authored-comment
+import { marker } from './shared';
+console.log(marker);
+`,
+      'src/popup/index.html': `<!doctype html>
+<html>
+  <head><link rel="stylesheet" href="./style.css" /></head>
+  <body></body>
+</html>
+`,
+      'src/popup/style.css': `/* authored-css-comment */
+body { color: red; }
+`,
+    });
+    const config = await resolveProjectConfig({ cwd: root });
+    const reports = await buildProject(config);
+    const report = reports[0];
+
+    expect(report).toBeDefined();
+
+    if (report === undefined) {
+      throw new Error('Expected one build report.');
+    }
+
+    const background = readFileSync(
+      path.join(report.outdir, 'background.js'),
+      'utf8',
+    );
+    const cssOutput = report.result.outputs.find((output) =>
+      output.path.endsWith('.css'),
+    );
+
+    expect(cssOutput).toBeDefined();
+
+    if (cssOutput === undefined) {
+      throw new Error('Expected one CSS output.');
+    }
+
+    const css = readFileSync(cssOutput.path, 'utf8');
+    const map = JSON.parse(
+      readFileSync(path.join(report.outdir, 'background.js.map'), 'utf8'),
+    ) as { mappings: string };
+
+    expect(background).toContain('shared-marker');
+    expect(background).not.toMatch(/\/\/ (?:src|node_modules)[\\/]/);
+    expect(css).toContain('body {');
+    expect(css).not.toContain('/* src/');
+    const generatedCode = background
+      .replace(/\/\/# sourceMappingURL=.*$/m, '')
+      .replace(/\n+$/, '');
+
+    expect(map.mappings.split(';').length).toBe(
+      generatedCode.split('\n').length,
+    );
+  }, 30_000);
+
   it('emits source maps when enabled by configuration in production', async () => {
     const root = createProject({
       'addonova.config.ts': `export default {
