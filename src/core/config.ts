@@ -150,6 +150,7 @@ export interface AddonovaUserConfig {
   browsers?: readonly BrowserTarget[] | BrowserOverridesInput;
   manifestVersion?: ManifestVersion;
   manifest?: ManifestInput;
+  define?: Readonly<Record<string, string>>;
   srcDir?: string;
   entrypointsDir?: string;
   convertManifest?: boolean;
@@ -181,6 +182,7 @@ export interface ResolvedBrowser {
   target: BrowserTarget;
   manifestVersion: ManifestVersion;
   manifestOverrides: Readonly<Record<string, unknown>>;
+  define?: Readonly<Record<string, string>>;
 }
 
 export interface ResolvedSourcesPackConfig {
@@ -206,6 +208,7 @@ export interface ResolvedConfig {
   entrypoints: readonly ResolvedEntrypoint[];
   browsers: readonly ResolvedBrowser[];
   manifest: ManifestInput;
+  define?: Readonly<Record<string, string>>;
   manifestDefaults?: ManifestDefaults;
   srcDir?: string;
   entrypointsDir?: string;
@@ -525,6 +528,11 @@ export function normalizeConfig(
   const entrypointsDir = userConfig.entrypointsDir ?? 'entrypoints';
   const manifestVersionHint = readManifestVersionHint(manifest, mode);
   const packageInfo = readPackageInfo(root);
+  const define = normalizeDefine(
+    userConfig.define,
+    'define',
+    configPath,
+  );
 
   validateConfigValues(userConfig, configPath);
 
@@ -542,10 +550,14 @@ export function normalizeConfig(
       userConfig.browsers,
       userConfig.manifestVersion,
       manifestVersionHint,
+      define,
       overrides,
       configPath,
     ),
     manifest,
+    ...(define === undefined || Object.keys(define).length === 0
+      ? {}
+      : { define }),
     ...(packageInfo.name === undefined && packageInfo.version === undefined
       ? {}
       : { manifestDefaults: toManifestDefaults(packageInfo) }),
@@ -1081,6 +1093,7 @@ function normalizeBrowsers(
   rawBrowsers: AddonovaUserConfig['browsers'],
   topLevelManifestVersion: ManifestVersion | undefined,
   manifestVersionHint: ManifestVersion | undefined,
+  rootDefine: Readonly<Record<string, string>> | undefined,
   overrides: ConfigOverrides,
   configPath: string | null,
 ): readonly ResolvedBrowser[] {
@@ -1138,8 +1151,17 @@ function normalizeBrowsers(
     const {
       manifest_version: rawManifestVersion,
       manifest: nestedManifestValue,
+      define: rawDefine,
       ...directOverrides
     } = rawOverride;
+    const define = mergeDefines(
+      rootDefine,
+      normalizeDefine(
+        rawDefine,
+        `browsers.${target}.define`,
+        configPath,
+      ),
+    );
 
     if (rawManifestVersion !== undefined && !isManifestVersion(rawManifestVersion)) {
       throw configError(
@@ -1201,8 +1223,72 @@ function normalizeBrowsers(
         ...directOverrides,
         ...nestedManifest,
       },
+      ...(define === undefined ? {} : { define }),
     };
   });
+}
+
+function normalizeDefine(
+  value: unknown,
+  field: string,
+  configPath: string | null,
+): Readonly<Record<string, string>> | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!isPlainObject(value)) {
+    throw configError(
+      'ADDONOVA_CONFIG_DEFINE',
+      `Config "${field}" must be an object of string values.`,
+      'Use define: { __DEV__: "false", __VERSION__: JSON.stringify("1.0.0") }.',
+      configPath,
+    );
+  }
+
+  const define: Record<string, string> = {};
+
+  for (const [key, entry] of Object.entries(value)) {
+    if (key.trim() === '') {
+      throw configError(
+        'ADDONOVA_CONFIG_DEFINE',
+        `Config "${field}" contains an empty key.`,
+        'Use non-empty identifiers such as __DEV__ or process.env.NODE_ENV.',
+        configPath,
+      );
+    }
+
+    if (typeof entry !== 'string') {
+      throw configError(
+        'ADDONOVA_CONFIG_DEFINE',
+        `Config "${field}.${key}" must be a string.`,
+        'Pass code strings, for example "false" or JSON.stringify("1.0.0").',
+        configPath,
+      );
+    }
+
+    define[key] = entry;
+  }
+
+  return define;
+}
+
+function mergeDefines(
+  ...sources: readonly (Readonly<Record<string, string>> | undefined)[]
+): Readonly<Record<string, string>> | undefined {
+  const merged: Record<string, string> = {};
+
+  for (const source of sources) {
+    if (source === undefined) {
+      continue;
+    }
+
+    for (const [key, value] of Object.entries(source)) {
+      merged[key] = value;
+    }
+  }
+
+  return Object.keys(merged).length === 0 ? undefined : merged;
 }
 
 function normalizeBrowserList(
