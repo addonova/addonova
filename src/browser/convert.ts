@@ -17,9 +17,13 @@ export function convertManifest(
 
 function convertToManifestV2(
   manifest: Record<string, unknown>,
-  _target: BrowserTarget,
+  target: BrowserTarget,
 ): readonly ManifestConversion[] {
   const conversions: ManifestConversion[] = [];
+
+  if (target === 'firefox') {
+    convertSidePanelToSidebar(manifest, conversions);
+  }
 
   if (manifest.action !== undefined && manifest.browser_action === undefined) {
     manifest.browser_action = manifest.action;
@@ -96,6 +100,10 @@ function convertToManifestV3(
 ): readonly ManifestConversion[] {
   const conversions: ManifestConversion[] = [];
 
+  if (target === 'firefox') {
+    convertSidePanelToSidebar(manifest, conversions);
+  }
+
   if (manifest.action === undefined) {
     const action = manifest.browser_action ?? manifest.page_action;
 
@@ -152,6 +160,47 @@ function convertToManifestV3(
   }
 
   return conversions;
+}
+
+function convertSidePanelToSidebar(
+  manifest: Record<string, unknown>,
+  conversions: ManifestConversion[],
+): void {
+  if (
+    manifest.side_panel === undefined ||
+    manifest.sidebar_action !== undefined
+  ) {
+    return;
+  }
+
+  const sidePanel = asRecord(manifest.side_panel);
+
+  if (sidePanel === null) {
+    return;
+  }
+
+  const defaultPath = sidePanel.default_path;
+
+  if (typeof defaultPath !== 'string' || defaultPath.trim() === '') {
+    return;
+  }
+
+  const sidebar: Record<string, unknown> = {
+    default_panel: defaultPath,
+  };
+
+  for (const key of ['default_title', 'default_icon'] as const) {
+    if (sidePanel[key] !== undefined) {
+      sidebar[key] = sidePanel[key];
+    }
+  }
+
+  manifest.sidebar_action = sidebar;
+  delete manifest.side_panel;
+  conversions.push({
+    field: 'side_panel',
+    message: 'Converted "side_panel" to "sidebar_action" for Firefox.',
+  });
 }
 
 function flattenWebAccessibleResources(
