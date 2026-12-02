@@ -56,6 +56,21 @@ export default defineConfig({
 });
 ```
 
+A `define` inside a browser entry is a build-time define for that target, not a
+manifest field. It overrides the top-level `define` for that target.
+
+```ts
+export default defineConfig({
+  define: { __DEV__: 'false' },
+  browsers: {
+    chrome: { define: { __DEV__: 'true' } },
+    firefox: {},
+  },
+});
+```
+
+See [`define`](build-and-output.md#define) for value and precedence rules.
+
 ## `manifestVersion`
 
 Type: `2 | 3`
