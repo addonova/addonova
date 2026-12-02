@@ -46,7 +46,7 @@ version. Chrome, Chromium, and Edge accept MV2 but mark it as deprecated.
 
 ## Background shapes
 
-MV3 uses a service worker:
+Chromium-family MV3 targets use a service worker:
 
 ```json
 {
@@ -56,7 +56,7 @@ MV3 uses a service worker:
 }
 ```
 
-MV2 uses scripts:
+Firefox MV3 uses an event page with background scripts. MV2 uses scripts too:
 
 ```json
 {
