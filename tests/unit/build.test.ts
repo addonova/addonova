@@ -15,11 +15,13 @@ import {
   copyPublicDirectory,
   getEntrypointOutputName,
   getOutputDirectory,
+  toBundlerBuildInput,
   toBundlerEntrypoints,
   writeGeneratedAssets,
 } from '../../src/core/build.ts';
 import type {
   ResolvedBrowser,
+  ResolvedConfig,
   ResolvedEntrypoint,
 } from '../../src/core/config.ts';
 
@@ -139,6 +141,61 @@ describe('build mapping', () => {
         copied: [],
         warnings: [],
       });
+  });
+
+  it('merges user defines with built-in defines where built-ins win', () => {
+    const root = createProject({
+      '.env': 'ADDONOVA_TOKEN=from-env\n',
+      'node_modules/@addonova/browser/package.json': JSON.stringify({
+        name: '@addonova/browser',
+        version: '0.1.0',
+        main: 'index.js',
+      }),
+      'node_modules/@addonova/browser/index.js': 'export {};\n',
+    });
+    const config = {
+      root,
+      browserApi: {
+        mode: 'bundle',
+        packageName: '@addonova/browser',
+        define: true,
+      },
+      mode: 'production',
+      entrypoints: [],
+      minify: true,
+      removeComments: false,
+      sourcemap: false,
+    } as unknown as ResolvedConfig;
+    const browser: ResolvedBrowser = {
+      target: 'chrome',
+      manifestVersion: 3,
+      manifestOverrides: {},
+      define: {
+        __DEV__: 'false',
+        __ADDONOVA_BROWSER__: '"custom"',
+        __ADDONOVA_MANIFEST_VERSION__: '99',
+        'import.meta.env.MODE': '"custom"',
+        'import.meta.env.ADDONOVA_TOKEN': '"custom"',
+      },
+    };
+
+    const input = toBundlerBuildInput(
+      config,
+      browser,
+      path.join(root, 'dist'),
+    );
+
+    expect(input.define).toEqual({
+      __DEV__: 'false',
+      __ADDONOVA_BROWSER__: '"chrome"',
+      __ADDONOVA_MANIFEST_VERSION__: '3',
+      'import.meta.env.MODE': '"production"',
+      'import.meta.env.DEV': 'false',
+      'import.meta.env.PROD': 'true',
+      'import.meta.env.BROWSER': '"chrome"',
+      'import.meta.env.MANIFEST_VERSION': '3',
+      'import.meta.env.ADDONOVA_TOKEN': '"from-env"',
+    });
   });
 
   it('writes generated assets and rejects paths outside the output directory', () => {
