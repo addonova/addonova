@@ -280,7 +280,7 @@ their manifest role automatically:
 
 | Entrypoint | Manifest output |
 | --- | --- |
-| `background.ts` | `background.service_worker` or `background.scripts`. |
+| `background.ts` | `background.service_worker` (Chromium-family MV3) or `background.scripts` (Firefox MV3 and MV2). |
 | `content.ts`, `name.content.ts` | `content_scripts[]` with `matches` from `defineContentScript()`. |
 | `popup.html` | `action.default_popup` (or `browser_action`). |
 | `options.html` | `options_ui.page`. |
@@ -448,11 +448,14 @@ Manifest version precedence, from highest to lowest, is CLI
 `manifestVersion` is validated when configuration is resolved. All six targets
 default to MV3; Opera and Naver Whale reject MV2.
 
-Background shapes are target-aware:
+Background shapes are target-aware. Chromium-family MV3 targets use a service
+worker:
 
 ```json
 { "background": { "service_worker": "background.js" } }
 ```
+
+Firefox MV3 and all MV2 targets use background scripts:
 
 ```json
 { "background": { "scripts": ["background.js"] } }
