@@ -43,6 +43,7 @@ works at runtime.
 | `browsers` | target[] or object | `['chrome']` | Targets (`chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`) and per-browser manifest overrides. |
 | `manifestVersion` | `2` or `3` | target default | Validated default version for targets without a more specific override. |
 | `manifest` | object or function | `{}` | Base manifest merged into every target. |
+| `define` | object | `{}` | Build-time string defines shared by every target. |
 | `convertManifest` | boolean | `true` | Convert MV3-first fields per target. |
 | `icons` | object | `{ convertSvg: true, sizes: [32, 48, 64, 128] }` | Rasterize manifest SVG icons to PNG. |
 | `outdir` | string | `dist` | Output directory. |
