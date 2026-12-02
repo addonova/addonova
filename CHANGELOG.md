@@ -3,6 +3,23 @@
 All notable changes to `addonova` are documented here.
 
 
+## [Unreleased]
+
+### Added
+
+- Added build-time `define` support. Top-level `define` applies to every target,
+  `browsers.<target>.define` overrides it per target, and values must be code
+  strings. Built-in `__ADDONOVA_*` and `import.meta.env.*` defines take
+  precedence over user keys.
+- `defineBackground({ type: 'module' })` now emits `type: 'module'` for Firefox
+  MV3 and Chromium-family MV3 backgrounds.
+
+### Fixed
+
+- Firefox MV3 builds now generate `background.scripts` from the background
+  entrypoint instead of an unsupported `background.service_worker`.
+
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
