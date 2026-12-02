@@ -12,7 +12,7 @@ forms are supported.
 
 | File | Type | Manifest output |
 | --- | --- | --- |
-| `background.ts` | background | `background.service_worker` or `background.scripts` |
+| `background.ts` | background | `background.service_worker` (Chromium-family MV3) or `background.scripts` (Firefox MV3 and MV2) |
 | `content.ts`, `name.content.ts` | content script | `content_scripts[]` |
 | `content.css`, `name.content.css` | content style | `content_scripts[].css` |
 | `popup.html` | page | `action.default_popup` or `browser_action.default_popup` |
