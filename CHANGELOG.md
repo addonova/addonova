@@ -18,6 +18,10 @@ All notable changes to `addonova` are documented here.
 
 - Firefox MV3 builds now generate `background.scripts` from the background
   entrypoint instead of an unsupported `background.service_worker`.
+- SVG icon conversion now rejects icon paths that resolve outside the output
+  directory instead of reading or writing outside the build.
+- Manifest conversion now maps `side_panel` to `sidebar_action` for Firefox
+  targets.
 
 
 ## [1.1.0] - 2026-12-01
