@@ -295,6 +295,7 @@ export function toBundlerBuildInput(
     manifestVersion: browser.manifestVersion,
   });
   const define = {
+    ...(browser.define ?? {}),
     ...browserApi.define,
     ...toImportMetaEnvDefines(env),
   };
