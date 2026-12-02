@@ -9,7 +9,7 @@ description: Fields Addonova generates, converts, and validates per target.
 
 | Entrypoint | Generated field |
 | --- | --- |
-| `background.ts` | `background.service_worker` (MV3) or `background.scripts` (MV2) |
+| `background.ts` | `background.service_worker` (Chromium-family MV3) or `background.scripts` (Firefox MV3 and MV2) |
 | `content.ts` | `content_scripts[]` with `matches` and options |
 | `content.css` | `content_scripts[].css` |
 | `popup.html` | `action.default_popup` or `browser_action.default_popup` |
