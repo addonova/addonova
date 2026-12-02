@@ -239,11 +239,17 @@ function applyBackgroundEntrypoint(
   }
 
   const output = getEntrypointOutputPath(background);
+  const moduleType =
+    browser.manifestVersion === 3 &&
+    background.manifestOptions?.type === 'module'
+      ? { type: 'module' }
+      : {};
+  const useScripts =
+    browser.manifestVersion === 2 || browser.target === 'firefox';
 
-  manifest.background =
-    browser.manifestVersion === 2
-      ? { scripts: [output] }
-      : { service_worker: output };
+  manifest.background = useScripts
+    ? { scripts: [output], ...moduleType }
+    : { service_worker: output, ...moduleType };
 }
 
 function applyContentScriptEntrypoints(
