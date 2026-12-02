@@ -90,6 +90,83 @@ describe('configuration resolution', () => {
     ]);
   });
 
+  it('merges global and per-browser defines without touching manifest overrides', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  define: {
+    __DEV__: 'false',
+    __VERSION__: JSON.stringify('1.0.0'),
+  },
+  browsers: {
+    chrome: {
+      define: {
+        __DEV__: 'true',
+        __BROWSER_EXTRA__: '"chrome"',
+      },
+      action: { default_title: 'Demo' },
+    },
+    firefox: {},
+  },
+};
+`,
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+
+    expect(config.define).toEqual({
+      __DEV__: 'false',
+      __VERSION__: '"1.0.0"',
+    });
+    expect(config.browsers).toEqual([
+      {
+        target: 'chrome',
+        manifestVersion: 3,
+        manifestOverrides: { action: { default_title: 'Demo' } },
+        define: {
+          __DEV__: 'true',
+          __VERSION__: '"1.0.0"',
+          __BROWSER_EXTRA__: '"chrome"',
+        },
+      },
+      {
+        target: 'firefox',
+        manifestVersion: 3,
+        manifestOverrides: {},
+        define: {
+          __DEV__: 'false',
+          __VERSION__: '"1.0.0"',
+        },
+      },
+    ]);
+  });
+
+  it('rejects invalid define configuration', async () => {
+    const badRootShape = createProject({
+      'addonova.config.ts': `export default { define: true };\n`,
+    });
+    const badRootValue = createProject({
+      'addonova.config.ts': `export default { define: { __DEV__: false } };\n`,
+    });
+    const badBrowserShape = createProject({
+      'addonova.config.ts': `export default {
+  browsers: { chrome: { define: [] } },
+};\n`,
+    });
+
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badRootShape }),
+      'ADDONOVA_CONFIG_DEFINE',
+    );
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badRootValue }),
+      'ADDONOVA_CONFIG_DEFINE',
+    );
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badBrowserShape }),
+      'ADDONOVA_CONFIG_DEFINE',
+    );
+  });
+
   it('finds the nearest config from a nested working directory', async () => {
     const root = createProject({
       'packages/app/addonova.config.json': JSON.stringify({
