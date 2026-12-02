@@ -53,9 +53,11 @@ With `convertManifest: true`:
 | `background.service_worker` | `background.scripts` |
 | `host_permissions` | `permissions` entries |
 | `web_accessible_resources[].resources` | `web_accessible_resources[]` |
-| `side_panel` | `sidebar_action` |
+| `side_panel` (Firefox only) | `sidebar_action` |
 
-Unsupported fields are preserved and diagnosed.
+`side_panel` is converted to `sidebar_action` only for Firefox targets, for both
+manifest versions. Chromium targets preserve `side_panel`. Unsupported fields
+are preserved and diagnosed.
 
 ## Validation
 
