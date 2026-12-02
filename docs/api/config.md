@@ -29,7 +29,7 @@ Use the default export in `addonova.config.*`.
 
 | Type | Description |
 | --- | --- |
-| `AddonovaUserConfig` | Object accepted by `defineConfig`. |
+| `AddonovaUserConfig` | Object accepted by `defineConfig`, including `define`. |
 | `AddonovaBrowserApiConfig` | `{ mode, package, define }` object form. |
 | `AddonovaPackConfig` | `pack` options. |
 | `AddonovaSourcesPackConfig` | Firefox sources archive options. |
@@ -39,7 +39,7 @@ Use the default export in `addonova.config.*`.
 | `EntrypointsInput` | String, string array, or object map. |
 | `ManifestContext` | Context passed to a manifest function. |
 | `ManifestInput` | Static manifest or function. |
-| `ResolvedBrowser` | Normalized target and manifest version. |
+| `ResolvedBrowser` | Normalized target, manifest version, and effective defines. |
 | `ResolvedBrowserApiConfig` | Normalized browser API settings. |
 | `ResolvedConfig` | Fully resolved configuration. |
 | `ResolvedEntrypoint` | Normalized entrypoint. |
@@ -66,6 +66,7 @@ interface ResolvedConfig {
   entrypoints: readonly ResolvedEntrypoint[];
   browsers: readonly ResolvedBrowser[];
   manifest: ManifestInput;
+  define?: Readonly<Record<string, string>>;
   outdir: string;
   publicDir: string;
   mode: 'development' | 'production';
