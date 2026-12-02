@@ -48,6 +48,46 @@ describe('manifest features', () => {
     ).toHaveLength(4);
   });
 
+  it('converts side_panel to sidebar_action for Firefox', () => {
+    for (const manifestVersion of [2, 3] as const) {
+      const built = buildManifest(
+        {
+          name: 'Sidebar',
+          version: '1.0.0',
+          side_panel: {
+            default_path: 'sidepanel.html',
+            default_title: 'Sidebar',
+          },
+        },
+        createBrowser('firefox', manifestVersion),
+        { convertManifest: true },
+      );
+
+      expect(built.manifest.side_panel).toBe(undefined);
+      expect(built.manifest.sidebar_action).toEqual({
+        default_panel: 'sidepanel.html',
+        default_title: 'Sidebar',
+      });
+    }
+  });
+
+  it('preserves side_panel for Chromium targets', () => {
+    const built = buildManifest(
+      {
+        name: 'Sidebar',
+        version: '1.0.0',
+        side_panel: { default_path: 'sidepanel.html' },
+      },
+      createBrowser('chrome', 3),
+      { convertManifest: true },
+    );
+
+    expect(built.manifest.sidebar_action).toBe(undefined);
+    expect(built.manifest.side_panel).toEqual({
+      default_path: 'sidepanel.html',
+    });
+  });
+
   it('preserves fields when conversion is disabled', () => {
     const browser: ResolvedBrowser = {
       target: 'chrome',
