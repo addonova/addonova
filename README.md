@@ -10,9 +10,9 @@
 **Next-generation browser extension framework.**
 
 [Get Started](https://github.com/addonova/addonova/blob/main/docs/guide/getting-started.md) •
-[CLI reference](docs/reference/cli/README.md) •
+[CLI reference](https://github.com/addonova/addonova/blob/main/docs/reference/cli/README.md) •
 [Changelog](https://github.com/addonova/addonova/blob/main/CHANGELOG.md) •
-[Release notes](docs/release-notes/README.md)
+[Release notes](https://github.com/addonova/addonova/blob/main/docs/release-notes/README.md)
 
 </div>
 
