@@ -89,7 +89,19 @@ function renderIcon(
   options: SvgIconConversionOptions,
   diagnostics: Diagnostic[],
 ): Map<number, string> | null {
-  const absoluteSource = path.join(options.outdir, sourcePath.replaceAll('/', path.sep));
+  const absoluteSource = resolveInsideOutdir(options.outdir, sourcePath);
+
+  if (absoluteSource === null) {
+    diagnostics.push({
+      code: 'ADDONOVA_ICON_SVG_OUTSIDE_OUTPUT',
+      severity: 'error',
+      message: `SVG icon "${sourcePath}" resolves outside the output directory.`,
+      location: { file: sourcePath },
+      suggestion: 'Use an icon path relative to the extension output directory.',
+    });
+
+    return null;
+  }
 
   if (!existsSync(absoluteSource)) {
     diagnostics.push({
@@ -156,7 +168,19 @@ function renderIcon(
   for (const size of sizes) {
     const image = downsample(highResolution, size, size);
     const relativePath = `${directory}${base}-${size}.png`;
-    const absoluteTarget = path.join(options.outdir, relativePath.replaceAll('/', path.sep));
+    const absoluteTarget = resolveInsideOutdir(options.outdir, relativePath);
+
+    if (absoluteTarget === null) {
+      diagnostics.push({
+        code: 'ADDONOVA_ICON_SVG_OUTSIDE_OUTPUT',
+        severity: 'error',
+        message: `Generated icon path "${relativePath}" resolves outside the output directory.`,
+        location: { file: sourcePath },
+        suggestion: 'Use an icon path relative to the extension output directory.',
+      });
+
+      return null;
+    }
 
     mkdirSync(path.dirname(absoluteTarget), { recursive: true });
     writeFileSync(absoluteTarget, encodePng(image));
@@ -382,6 +406,18 @@ function isSvgPath(value: string): boolean {
 
 function normalize(value: string): string {
   return value.trim().replaceAll('\\', '/').replace(/^\.?\//, '');
+}
+
+function resolveInsideOutdir(outdir: string, relativePath: string): string | null {
+  const root = path.resolve(outdir);
+  const resolved = path.resolve(root, relativePath.replaceAll('/', path.sep));
+  const relative = path.relative(root, resolved);
+
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
+    return null;
+  }
+
+  return resolved;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
