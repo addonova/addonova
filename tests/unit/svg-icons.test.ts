@@ -165,6 +165,27 @@ describe('svg icon conversion', () => {
     ]);
   });
 
+  it('rejects icon paths that escape the output directory', () => {
+    const base = mkdtempSync(path.join(tmpdir(), 'addonova-svg-escape-'));
+    tempDirs.push(base);
+    const outdir = path.join(base, 'out');
+    mkdirSync(outdir, { recursive: true });
+    writeFileSync(path.join(base, 'outside.svg'), rectSvg, 'utf8');
+
+    const result = convertSvgIcons(
+      { icons: { '32': '../outside.svg' } },
+      { sizes: [32], outdir },
+    );
+
+    expect(
+      result.diagnostics.some(
+        (item) => item.code === 'ADDONOVA_ICON_SVG_OUTSIDE_OUTPUT',
+      ),
+    ).toBe(true);
+    expect(result.generated).toHaveLength(0);
+    expect(existsSync(path.join(base, 'outside-32.png'))).toBe(false);
+  });
+
   it('reports missing and invalid SVG sources', () => {
     const root = createOutdir();
     writeSvg(root, 'icons/broken.svg', 'not xml at all');
