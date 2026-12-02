@@ -125,6 +125,41 @@ Bundle mode aliases the package root to the target adapter and sets the target
 and manifest-version defines: Opera maps to `@addonova/browser/opera`, Naver
 Whale to `@addonova/browser/naver`, and Chrome to `@addonova/browser/chrome`.
 
+## `define`
+
+Type: `Record<string, string>` - default `{}`.
+
+Build-time constants substituted into JavaScript. Values must be code strings, so
+wrap string literals with `JSON.stringify()` and pass booleans or numbers as
+their source form.
+
+```ts
+export default defineConfig({
+  define: {
+    __DEV__: 'false',
+    __VERSION__: JSON.stringify('1.0.0'),
+    'process.env.NODE_ENV': JSON.stringify('production'),
+  },
+});
+```
+
+Root defines apply to every target. A target can override them under its
+`browsers` entry:
+
+```ts
+export default defineConfig({
+  define: { __DEV__: 'false' },
+  browsers: {
+    chrome: { define: { __DEV__: 'true' } },
+    firefox: {},
+  },
+});
+```
+
+Merge order is root define, then per-browser define. Built-in
+`__ADDONOVA_*` and `import.meta.env.*` values are applied last, so a user define
+cannot override them.
+
 ## Environment defines
 
 Dotenv files load in this order, later files winning:
