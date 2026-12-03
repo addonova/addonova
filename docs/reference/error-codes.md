@@ -125,8 +125,6 @@ optional suggestion.
 | `ADDONOVA_INIT_TEMPLATE_INVALID` | Invalid template source. |
 | `ADDONOVA_INIT_TEMPLATE_UNKNOWN` | Unknown template. |
 | `ADDONOVA_INIT_TEMPLATES_MISSING` | Bundled templates are missing. |
-| `ADDONOVA_INIT_DOWNLOAD_FAILED` | Remote template download failed. |
-| `ADDONOVA_INIT_OFFLINE` | Remote template requested offline. |
 
 ## Clean, pack, analyze, doctor
 
