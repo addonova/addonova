@@ -3,7 +3,10 @@ import { describe, expect, it } from '@guchho/test';
 import type { Diagnostic } from '../../src/core/errors.ts';
 import type { BrowserTarget } from '../../src/core/types.ts';
 import { buildChromiumArgs } from '../../src/launcher/adapters/chromium.ts';
-import { buildFirefoxArgs } from '../../src/launcher/adapters/firefox.ts';
+import {
+  buildFirefoxArgs,
+  normalizeFirefoxBidiUrl,
+} from '../../src/launcher/adapters/firefox.ts';
 import type { LaunchBrowserOptions } from '../../src/launcher/adapters/types.ts';
 import { createDefaultWebExtConfig } from '../../src/launcher/config.ts';
 import type { ResolvedWebExtConfig } from '../../src/launcher/types.ts';
@@ -73,7 +76,23 @@ describe('browser adapter launch arguments', () => {
     expect(args).toContain('--no-remote');
     expect(args).toContain('--profile');
     expect(args).toContain(options.profile.path);
-    expect(args).toContain('--remote-debugging-port=0');
+
+    const portIndex = args.indexOf('--remote-debugging-port');
+    expect(portIndex).toBeGreaterThan(-1);
+    expect(args[portIndex + 1]).toBe('0');
+    expect(args).not.toContain('--remote-debugging-port=0');
+  });
+
+  it('normalizes the Firefox WebDriver BiDi URL to /session', () => {
+    expect(normalizeFirefoxBidiUrl('ws://127.0.0.1:60592')).toBe(
+      'ws://127.0.0.1:60592/session',
+    );
+    expect(normalizeFirefoxBidiUrl('ws://127.0.0.1:60592/')).toBe(
+      'ws://127.0.0.1:60592/session',
+    );
+    expect(normalizeFirefoxBidiUrl('ws://127.0.0.1:60592/session')).toBe(
+      'ws://127.0.0.1:60592/session',
+    );
   });
 
   it('adds Firefox custom arguments and start URLs', () => {
