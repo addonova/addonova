@@ -48,7 +48,6 @@ export interface CliOptions {
   packageManager?: PackageManager;
   git?: boolean;
   force?: boolean;
-  offline?: boolean;
   include: string[];
   exclude: string[];
   sources?: boolean;
@@ -336,9 +335,6 @@ function parseLongOption(
       options.force = parseBooleanValue(name, inlineValue, true);
       return index + 1;
 
-    case 'offline':
-      options.offline = parseBooleanValue(name, inlineValue, true);
-      return index + 1;
 
     case 'include': {
       const parsed = readValue(name, inlineValue, argv, index);
