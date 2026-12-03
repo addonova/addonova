@@ -5,6 +5,30 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+### Removed
+
+- Removed remote template downloading and the `giget` dependency. `addonova init`
+  now scaffolds only bundled local templates and works fully offline.
+- Removed `TemplateDownloader`, `InitProjectOptions.downloader`,
+  `InitProjectOptions.offline`, the `--offline` flag, and init error codes
+  `ADDONOVA_INIT_DOWNLOAD_FAILED` and `ADDONOVA_INIT_OFFLINE`.
+
+### Changed
+
+- Unknown templates, including former remote `gh:`/GitHub/owner-repo sources,
+  now fail with `ADDONOVA_INIT_TEMPLATE_UNKNOWN`.
+- Missing bundled templates now fail with `ADDONOVA_INIT_TEMPLATES_MISSING`
+  instead of attempting a network fallback.
+
+
+## [1.2.2] - 2026-12-03
+
+### Changed
+
+- Replaced `@clack/prompts` with a built-in dependency-free TTY prompt helper
+  for `addonova init`, preserving arrow-key selection, Enter, Esc/Ctrl+C cancel,
+  and project name validation.
+
 
 ## [1.2.1] - 2026-12-03
 
