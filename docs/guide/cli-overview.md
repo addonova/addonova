@@ -14,7 +14,7 @@ addonova init [directory] [options]
 
 | Command | Purpose |
 | --- | --- |
-| `init [directory]` | Scaffold a new extension from a bundled or remote template. |
+| `init [directory]` | Scaffold a new extension from a bundled template. |
 | `build` | Build every configured browser target. |
 | `dev` | Watch sources, rebuild, and preserve the last successful output. |
 | `clean` | Stop the bundler service and remove generated output. |
