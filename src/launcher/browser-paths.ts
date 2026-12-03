@@ -116,8 +116,11 @@ const BROWSER_PATHS: Readonly<
     ],
     opera: [
       '%ProgramFiles%\\Opera\\launcher.exe',
+      '%ProgramFiles%\\Opera\\opera.exe',
       '%ProgramFiles(x86)%\\Opera\\launcher.exe',
+      '%ProgramFiles(x86)%\\Opera\\opera.exe',
       '%LOCALAPPDATA%\\Programs\\Opera\\launcher.exe',
+      '%LOCALAPPDATA%\\Programs\\Opera\\opera.exe',
     ],
     naver: [
       '%ProgramFiles%\\Naver\\Whale\\Application\\whale.exe',
