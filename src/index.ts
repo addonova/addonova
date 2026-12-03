@@ -161,7 +161,6 @@ export type {
   InitProjectOptions,
   InitProjectResult,
   PackageManager,
-  TemplateDownloader,
 } from './core/init.ts';
 export {
   getArchivePath,
