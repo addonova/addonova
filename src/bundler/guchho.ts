@@ -88,7 +88,9 @@ export const guchhoAdapter: BundlerAdapter = {
 
 function toGuchhoBuildOptions(input: BundlerBuildInput): BuildOptions {
   const options = toGuchhoOptions(input);
-  const plugins: Plugin[] = (input.transforms ?? []).map(createTransformPlugin);
+  const plugins: Plugin[] = (input.transforms ?? []).map((transform) =>
+    createTransformPlugin(transform, input.loader),
+  );
 
   if (input.removeComments === true) {
     plugins.push(createRemoveCommentsPlugin());
@@ -229,11 +231,15 @@ function toGuchhoEntryPoint(entrypoint: BundlerEntrypoint): EntryPoint {
   };
 }
 
-function createTransformPlugin(transform: BundlerTransform): Plugin {
+function createTransformPlugin(
+  transform: BundlerTransform,
+  customLoaders?: Readonly<Record<string, string>>,
+): Plugin {
   return {
     name: transform.name,
     async load(this: PluginContext, id: string) {
-      const loader = loaderForFile(id);
+      const loader =
+        loaderForExtension(id, customLoaders) ?? loaderForFile(id);
 
       if (loader === null) {
         return null;
@@ -399,6 +405,19 @@ function transformNames(
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function loaderForExtension(
+  id: string,
+  loaders: Readonly<Record<string, string>> | undefined,
+): Loader | null {
+  if (loaders === undefined) {
+    return null;
+  }
+
+  const loader = loaders[path.extname(id).toLowerCase()];
+
+  return loader === undefined ? null : (loader as Loader);
 }
 
 function loaderForFile(id: string): Loader | null {
