@@ -13,14 +13,16 @@ cd my-extension
 npm install
 ```
 
-Pick another template or package manager:
+Run `npx addonova init` without arguments to select a template and project name
+interactively. Or pick another template and package manager:
 
 ```bash
 npx addonova init my-extension --template react --pm pnpm
-npx addonova init my-extension --template vanilla-js --pm bun
+npx addonova init my-extension --template vue --pm pnpm
+npx addonova init my-extension --template svelte --pm bun
 ```
 
-Templates: `vanilla-ts`, `vanilla-js`, `react`.
+Templates: `vanilla-js`, `vanilla-ts`, `react`, `vue`, `svelte`.
 
 ## Inspect
 
