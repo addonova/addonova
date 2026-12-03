@@ -51,7 +51,7 @@ npm run dev
 
 `init` defaults to the `vanilla-ts` template, the current directory, git
 initialization, and a package manager inferred from the environment. Pass
-`--no-git`, `--offline`, or `--force` as needed.
+`--no-git` or `--force` as needed.
 
 ### Templates
 
@@ -60,11 +60,11 @@ initialization, and a package manager inferred from the environment. Pass
 | `vanilla-ts` | TypeScript background, content script, and popup. |
 | `vanilla-js` | JavaScript version of the same structure. |
 | `react` | React and TypeScript popup with DOM typings. |
-| `vanilla` | Alias for `vanilla-ts`. |
+| `vue` | Vue and TypeScript popup with render functions. |
+| `svelte` | Svelte and TypeScript popup with a compiler plugin. |
+| `vanilla` | Alias for `vanilla-js`. |
 
-Remote templates are supported through GitHub sources such as
-`gh:owner/repo/path#ref`. Use `--offline` to guarantee that only bundled
-templates are used.
+Bundled templates are copied locally and work offline.
 
 All bundled templates depend on `@addonova/browser` and set
 `browserApi: 'bundle'`, so the generated extension uses the unified browser API
@@ -356,7 +356,7 @@ Commands:
 
 | Command | Description |
 | --- | --- |
-| `init [directory]` | Scaffold a new extension from a bundled or remote template. |
+| `init [directory]` | Scaffold a new extension from a bundled template. |
 | `build` | Build every configured browser target. |
 | `dev` | Watch sources, rebuild, and preserve the last successful output. |
 | `clean` | Stop the bundler service and remove generated output. |
@@ -394,11 +394,10 @@ Options:
 
 | Option | Description |
 | --- | --- |
-| `-t`, `--template <name>` | Template name or a `gh:owner/repo[/path][#ref]` source. |
+| `-t`, `--template <name>` | Bundled template name or alias. |
 | `--pm <manager>` | Package manager: `npm`, `pnpm`, `yarn`, or `bun`. |
 | `--git` / `--no-git` | Enable or disable `git init` (default: enabled). |
 | `--force` | Scaffold into a non-empty directory. |
-| `--offline` | Use bundled templates only; never download. |
 
 ### Terminal output
 
