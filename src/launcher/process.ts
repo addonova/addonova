@@ -64,6 +64,10 @@ export class LineReader {
     };
   }
 
+  getRecentLines(): string[] {
+    return [...this.recentLines];
+  }
+
   waitForLine(
     predicate: (line: string) => boolean,
     timeoutMs: number,
