@@ -38,7 +38,7 @@ Options:
   -V, --version              Show the Addonova version
 
 Init options:
-  -t, --template <name>      Template: vanilla-ts, vanilla-js, react, or gh:owner/repo
+  -t, --template <name>      Template: vanilla-js, vanilla-ts, react, vue, svelte, or gh:owner/repo
   --pm <manager>             Package manager: npm, pnpm, yarn, or bun
   --git, --no-git            Initialize a git repository (default: on)
   --force                    Scaffold into a non-empty directory
