@@ -21,7 +21,6 @@ import {
 } from '../../src/core/init.ts';
 import type {
   InitProjectResult,
-  TemplateDownloader,
 } from '../../src/core/init.ts';
 
 const tempDirs: string[] = [];
@@ -159,82 +158,23 @@ describe('initProject', () => {
     );
   });
 
-  it('rejects unknown, invalid, and offline remote templates', async () => {
+  it('rejects unknown and remote templates', async () => {
     const base = createTempDirectory();
 
-    await expectError(
-      initProject({ cwd: base, template: 'angular', git: false }),
-      'ADDONOVA_INIT_TEMPLATE_UNKNOWN',
-    );
-    await expectError(
-      initProject({ cwd: base, template: 'gh:owner/../evil', git: false }),
-      'ADDONOVA_INIT_TEMPLATE_INVALID',
-    );
-    await expectError(
-      initProject({
-        cwd: base,
-        template: 'gh:owner/repo',
-        offline: true,
-        git: false,
-      }),
-      'ADDONOVA_INIT_OFFLINE',
-    );
+    for (const template of [
+      'angular',
+      'gh:owner/repo',
+      'github:owner/repo',
+      'owner/repo',
+      'https://github.com/owner/repo',
+    ]) {
+      await expectError(
+        initProject({ cwd: base, template, git: false }),
+        'ADDONOVA_INIT_TEMPLATE_UNKNOWN',
+      );
+    }
   });
 
-  it('downloads remote templates through an injected downloader', async () => {
-    const base = createTempDirectory();
-    const calls: Array<{ source: string; dir: string }> = [];
-    const downloader: TemplateDownloader = {
-      async download(source, dir) {
-        calls.push({ source, dir });
-        mkdirSync(path.join(dir, 'src'), { recursive: true });
-        writeFileSync(
-          path.join(dir, 'package.json'),
-          JSON.stringify({ name: '__PROJECT_NAME__' }),
-          'utf8',
-        );
-        writeFileSync(path.join(dir, '_gitignore'), 'node_modules/\n', 'utf8');
-        writeFileSync(
-          path.join(dir, 'README.md'),
-          '# __PROJECT_TITLE__\n',
-          'utf8',
-        );
-      },
-    };
-
-    const result = await initProject({
-      cwd: base,
-      directory: 'remote-app',
-      template: 'owner/repo',
-      downloader,
-      git: false,
-    });
-
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.source).toBe('gh:owner/repo');
-    expect(calls[0]?.dir).toBe(path.join(base, 'remote-app'));
-    expect(existsSync(path.join(base, 'remote-app', '.gitignore'))).toBe(true);
-    expectNoPlaceholders(result);
-  });
-
-  it('reports downloader failures', async () => {
-    const base = createTempDirectory();
-    const downloader: TemplateDownloader = {
-      async download() {
-        throw new Error('network down');
-      },
-    };
-
-    await expectError(
-      initProject({
-        cwd: base,
-        template: 'gh:owner/repo',
-        downloader,
-        git: false,
-      }),
-      'ADDONOVA_INIT_DOWNLOAD_FAILED',
-    );
-  });
 
   it('runs the injected git initializer by default', async () => {
     const base = createTempDirectory();
@@ -271,6 +211,7 @@ describe('initProject', () => {
     const existing = await initProject({
       cwd: base,
       directory: 'existing-git',
+      force: true,
       gitInit,
     });
 
