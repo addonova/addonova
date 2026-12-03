@@ -26,11 +26,13 @@ cd my-extension
 npm install
 ```
 
-`init` does not install dependencies. Bundled templates already include
-`@addonova/browser` and enable bundle mode.
+`init` does not install dependencies. Run it without arguments to pick a
+template and project name interactively with the arrow keys and Enter. Bundled
+templates already include `@addonova/browser` and enable bundle mode.
 
-Bundled templates are `vanilla-ts` (alias `vanilla`), `vanilla-js`, and `react`.
-Use a remote template with a `gh:` source:
+Bundled templates are `vanilla-js` (aliases `vanilla`, `javascript`, `js`),
+`vanilla-ts` (aliases `ts`, `typescript`), `react`, `vue`, and `svelte`. Use a
+remote template with a `gh:` source:
 
 ```bash
 npx addonova@latest init my-extension --template gh:owner/repo/path#ref
