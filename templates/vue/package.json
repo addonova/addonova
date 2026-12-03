@@ -1,0 +1,21 @@
+{
+  "name": "__PROJECT_NAME__",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A Vue browser extension built with Addonova.",
+  "type": "module",
+  "scripts": {
+    "dev": "addonova dev",
+    "build": "addonova build",
+    "pack": "addonova pack",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@addonova/browser": "^0.3.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "addonova": "__ADDONOVA_VERSION__",
+    "typescript": "^5.9.3"
+  }
+}
