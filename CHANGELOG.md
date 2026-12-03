@@ -22,8 +22,8 @@ All notable changes to `addonova` are documented here.
 ### Added
 
 - `addonova init` now prompts interactively with a template selector and project
-  name using `@clack/prompts`. Arrow keys navigate, Enter selects, and Esc
-  cancels without writing files.
+  name using a built-in prompt helper. Arrow keys navigate, Enter selects, and
+  Esc cancels without writing files.
 - Added bundled `vue` and `svelte` templates. The Svelte template uses the new
   `loader` config with a compiler plugin.
 - Added a `loader` configuration option to map extra file extensions to bundler
