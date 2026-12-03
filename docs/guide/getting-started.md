@@ -32,12 +32,6 @@ templates already include `@addonova/browser` and enable bundle mode.
 
 Bundled templates are `vanilla-js` (aliases `vanilla`, `javascript`, `js`),
 `vanilla-ts` (aliases `ts`, `typescript`), `react`, `vue`, and `svelte`. Use a
-remote template with a `gh:` source:
-
-```bash
-npx addonova@latest init my-extension --template gh:owner/repo/path#ref
-```
-
 ## First build
 
 ```bash
