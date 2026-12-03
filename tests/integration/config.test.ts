@@ -140,6 +140,44 @@ describe('configuration resolution', () => {
     ]);
   });
 
+  it('normalizes custom loader extensions', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  loader: { '.SVELTE': 'js', '.vue': 'js' },
+};
+`,
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+
+    expect(config.loader).toEqual({ '.svelte': 'js', '.vue': 'js' });
+  });
+
+  it('rejects invalid loader configuration', async () => {
+    const badShape = createProject({
+      'addonova.config.ts': `export default { loader: true };\n`,
+    });
+    const badKey = createProject({
+      'addonova.config.ts': `export default { loader: { svelte: 'js' } };\n`,
+    });
+    const badValue = createProject({
+      'addonova.config.ts': `export default { loader: { '.svelte': 'nope' } };\n`,
+    });
+
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badShape }),
+      'ADDONOVA_CONFIG_LOADER',
+    );
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badKey }),
+      'ADDONOVA_CONFIG_LOADER',
+    );
+    await expectConfigErrorAsync(
+      () => resolveProjectConfig({ cwd: badValue }),
+      'ADDONOVA_CONFIG_LOADER',
+    );
+  });
+
   it('rejects invalid define configuration', async () => {
     const badRootShape = createProject({
       'addonova.config.ts': `export default { define: true };\n`,
