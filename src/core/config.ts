@@ -76,6 +76,27 @@ export const CONFIG_FILENAMES = [
   'addonova.config.json',
 ] as const;
 
+const BUNDLER_LOADERS = [
+  'js',
+  'jsx',
+  'ts',
+  'tsx',
+  'json',
+  'text',
+  'css',
+  'html',
+  'base64',
+  'dataurl',
+  'file',
+  'binary',
+  'copy',
+  'empty',
+  'default',
+  'global-css',
+  'local-css',
+  'none',
+] as const;
+
 export interface EntrypointConfigInput {
   input: string;
   include?: readonly BrowserTarget[];
@@ -151,6 +172,7 @@ export interface AddonovaUserConfig {
   manifestVersion?: ManifestVersion;
   manifest?: ManifestInput;
   define?: Readonly<Record<string, string>>;
+  loader?: Readonly<Record<string, string>>;
   srcDir?: string;
   entrypointsDir?: string;
   convertManifest?: boolean;
@@ -209,6 +231,7 @@ export interface ResolvedConfig {
   browsers: readonly ResolvedBrowser[];
   manifest: ManifestInput;
   define?: Readonly<Record<string, string>>;
+  loader?: Readonly<Record<string, string>>;
   manifestDefaults?: ManifestDefaults;
   srcDir?: string;
   entrypointsDir?: string;
@@ -533,6 +556,7 @@ export function normalizeConfig(
     'define',
     configPath,
   );
+  const loader = normalizeLoader(userConfig.loader, configPath);
 
   validateConfigValues(userConfig, configPath);
 
@@ -558,6 +582,7 @@ export function normalizeConfig(
     ...(define === undefined || Object.keys(define).length === 0
       ? {}
       : { define }),
+    ...(loader === undefined ? {} : { loader }),
     ...(packageInfo.name === undefined && packageInfo.version === undefined
       ? {}
       : { manifestDefaults: toManifestDefaults(packageInfo) }),
@@ -1289,6 +1314,55 @@ function mergeDefines(
   }
 
   return Object.keys(merged).length === 0 ? undefined : merged;
+}
+
+function normalizeLoader(
+  value: unknown,
+  configPath: string | null,
+): Readonly<Record<string, string>> | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!isPlainObject(value)) {
+    throw configError(
+      'ADDONOVA_CONFIG_LOADER',
+      'Config "loader" must be an object mapping extensions to loaders.',
+      'Use loader: { ".svelte": "js" }.',
+      configPath,
+    );
+  }
+
+  const loader: Record<string, string> = {};
+
+  for (const [key, entry] of Object.entries(value)) {
+    const extension = key.trim().toLowerCase();
+
+    if (!extension.startsWith('.') || extension.length < 2) {
+      throw configError(
+        'ADDONOVA_CONFIG_LOADER',
+        `Config "loader" key "${key}" must be a file extension starting with ".".`,
+        'Use keys such as ".svelte" or ".vue".',
+        configPath,
+      );
+    }
+
+    if (
+      typeof entry !== 'string' ||
+      !(BUNDLER_LOADERS as readonly string[]).includes(entry)
+    ) {
+      throw configError(
+        'ADDONOVA_CONFIG_LOADER',
+        `Config "loader.${key}" must be a supported loader name.`,
+        `Use one of: ${BUNDLER_LOADERS.join(', ')}.`,
+        configPath,
+      );
+    }
+
+    loader[extension] = entry;
+  }
+
+  return Object.keys(loader).length === 0 ? undefined : loader;
 }
 
 function normalizeBrowserList(
