@@ -7,6 +7,7 @@ description: Changes by Addonova version.
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [1.2.0](v1.2.0.md) | 2026-12-03 | Interactive init prompts, Vue/Svelte templates, loader config, Firefox launch fixes. |
 | [1.1.1](v1.1.1.md) | 2026-12-03 | Build-time defines, Firefox MV3 background scripts and side panels, safer SVG icon handling. |
 | [1.1.0](v1.1.0.md) | 2026-12-01 | Six browser targets, `manifestVersion` validation, bundle-mode defines, parallel builds, comment removal. |
 | [1.0.6](v1.0.6.md) | 2026-11-10 | Browser API modes, bundle-mode mapping, richer build summaries. |
