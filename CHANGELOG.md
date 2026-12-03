@@ -5,6 +5,19 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Firefox launches on Windows. `--remote-debugging-port` and `0` are now
+  passed as separate arguments so the launcher waits for the real browser
+  process instead of exiting before WebDriver BiDi is ready.
+- Firefox WebDriver BiDi discovery now normalizes the reported WebSocket URL to
+  the `/session` endpoint used for session commands.
+- Firefox launch timeouts and early exits now include the most recent browser
+  output, making launcher failures easier to diagnose.
+
+
+## [1.1.1] - 2026-12-03
+
 ### Added
 
 - Added build-time `define` support. Top-level `define` applies to every target,
@@ -14,12 +27,17 @@ All notable changes to `addonova` are documented here.
 - `defineBackground({ type: 'module' })` now emits `type: 'module'` for Firefox
   MV3 and Chromium-family MV3 backgrounds.
 
+### Changed
+
+- The optional `@addonova/browser` peer range is now `^0.3.0`.
+
 ### Fixed
 
 - Firefox MV3 builds now generate `background.scripts` from the background
   entrypoint instead of an unsupported `background.service_worker`.
 - SVG icon conversion now rejects icon paths that resolve outside the output
-  directory instead of reading or writing outside the build.
+  directory instead of reading or writing outside the build. The new
+  `ADDONOVA_ICON_SVG_OUTSIDE_OUTPUT` error reports the offending path.
 - Manifest conversion now maps `side_panel` to `sidebar_action` for Firefox
   targets.
 
