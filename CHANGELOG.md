@@ -5,6 +5,8 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-03
+
 ### Removed
 
 - Removed remote template downloading and the `giget` dependency. `addonova init`
@@ -19,11 +21,6 @@ All notable changes to `addonova` are documented here.
   now fail with `ADDONOVA_INIT_TEMPLATE_UNKNOWN`.
 - Missing bundled templates now fail with `ADDONOVA_INIT_TEMPLATES_MISSING`
   instead of attempting a network fallback.
-
-
-## [1.2.2] - 2026-12-03
-
-### Changed
 
 - Replaced `@clack/prompts` with a built-in dependency-free TTY prompt helper
   for `addonova init`, preserving arrow-key selection, Enter, Esc/Ctrl+C cancel,
