@@ -1,6 +1,6 @@
 {
   "name": "addonova",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Next-gen browser extension framework",
   "type": "module",
   "bin": {
@@ -54,7 +54,6 @@
   },
   "dependencies": {
     "chokidar": "^4.0.3",
-    "giget": "^3.3.1",
     "guchho": "1.1.0",
     "jiti": "^2.7.0"
   },
