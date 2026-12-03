@@ -1,6 +1,6 @@
 {
   "name": "addonova",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Next-gen browser extension framework",
   "type": "module",
   "bin": {
@@ -59,7 +59,7 @@
     "jiti": "^2.7.0"
   },
   "peerDependencies": {
-    "@addonova/browser": "^0.2.2"
+    "@addonova/browser": "^0.3.0"
   },
   "peerDependenciesMeta": {
     "@addonova/browser": {
