@@ -1,0 +1,5 @@
+@app_name
+__PROJECT_TITLE__
+
+@app_description
+A Vue browser extension built with Addonova.
