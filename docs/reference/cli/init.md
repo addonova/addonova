@@ -1,6 +1,6 @@
 ---
 title: addonova init
-description: Scaffold a new extension from a bundled or remote template.
+description: Scaffold a new extension from a bundled template.
 ---
 
 # `addonova init`
@@ -21,16 +21,14 @@ In a non-interactive environment, prompts are skipped: the template defaults to
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `-t`, `--template <name>` | prompted, or `vanilla-ts` | Bundled template, alias, or `gh:` source. |
+| `-t`, `--template <name>` | prompted, or `vanilla-ts` | Bundled template or alias. |
 | `--pm <manager>` | detected | `npm`, `pnpm`, `yarn`, or `bun`. |
 | `--git` / `--no-git` | enabled | Initialize a git repository. |
 | `--force` | false | Scaffold into a non-empty directory. |
-| `--offline` | false | Use bundled templates only. |
 
 Bundled templates: `vanilla-js`, `vanilla-ts`, `react`, `vue`, and `svelte`.
 Aliases include `vanilla`, `javascript`, and `js` for `vanilla-js`, plus `ts`
-and `typescript` for `vanilla-ts`. Remote templates use
-`gh:owner/repo[/path][#ref]`.
+and `typescript` for `vanilla-ts`.
 
 The Vue template uses TypeScript render functions, so no Vue compiler plugin is
 needed. The Svelte template ships a `loader` entry and compiler plugin in
@@ -44,8 +42,7 @@ addonova init my-extension
 addonova init --template react
 addonova init my-extension --template vue
 addonova init my-extension --template svelte --pm pnpm
-addonova init my-extension --template gh:owner/repo/templates/react
-addonova init existing --force --offline
+addonova init existing --force
 ```
 
 ## Behavior
@@ -54,8 +51,7 @@ addonova init existing --force --offline
 - Writes template files, `package.json`, locales, and an Addonova config.
 - Installs nothing; it prints the next install command.
 - Runs `git init` unless `--no-git` is passed.
-- Uses `giget` for remote templates and as a fallback when a bundled template is
-  missing.
+- Uses bundled templates copied from the local Addonova installation.
 
 ## Errors
 
@@ -63,5 +59,3 @@ addonova init existing --force --offline
 | --- | --- |
 | `ADDONOVA_INIT_DIRECTORY_NOT_EMPTY` | Target directory has files. |
 | `ADDONOVA_INIT_TEMPLATE_UNKNOWN` | Template name is not bundled or valid. |
-| `ADDONOVA_INIT_DOWNLOAD_FAILED` | Remote template download failed. |
-| `ADDONOVA_INIT_OFFLINE` | A remote template was requested with `--offline`. |
