@@ -5,6 +5,9 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+
+## [1.2.0] - 2026-12-03
+
 ### Added
 
 - `addonova init` now prompts interactively with a template selector and project
