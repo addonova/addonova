@@ -160,6 +160,39 @@ Merge order is root define, then per-browser define. Built-in
 `__ADDONOVA_*` and `import.meta.env.*` values are applied last, so a user define
 cannot override them.
 
+## `loader`
+
+Type: `Record<string, string>` - default `{}`.
+
+Maps an extra file extension to a bundler loader. Use it with a plugin
+`transform` to build file formats the bundler does not handle by default, such
+as Svelte components.
+
+```ts
+import { compile } from 'svelte/compiler';
+
+export default defineConfig({
+  loader: { '.svelte': 'js' },
+  plugins: [
+    {
+      name: 'svelte',
+      transform(code, id) {
+        if (!id.endsWith('.svelte')) {
+          return null;
+        }
+
+        return compile(code, { filename: id, generate: 'client' }).js.code;
+      },
+    },
+  ],
+});
+```
+
+Keys must be file extensions starting with `.`. Values are loader names such as
+`js`, `jsx`, `ts`, `tsx`, `json`, `css`, `html`, `text`, `base64`, `dataurl`,
+`file`, `binary`, `copy`, or `empty`. The extension mapping also lets the
+plugin `transform` hook receive files with that extension.
+
 ## Environment defines
 
 Dotenv files load in this order, later files winning:
