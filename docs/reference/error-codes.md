@@ -29,6 +29,7 @@ optional suggestion.
 | `ADDONOVA_CONFIG_BROWSER` | Invalid browser target. |
 | `ADDONOVA_CONFIG_BROWSER_API` | Invalid browser API configuration. |
 | `ADDONOVA_CONFIG_DEFINE` | Invalid build-time define configuration. |
+| `ADDONOVA_CONFIG_LOADER` | Invalid custom loader configuration. |
 | `ADDONOVA_CONFIG_ENTRYPOINTS` | Invalid entrypoints configuration. |
 | `ADDONOVA_CONFIG_ENTRYPOINT_MISSING` | Entrypoint file is missing. |
 | `ADDONOVA_CONFIG_DUPLICATE_ENTRYPOINT` | Duplicate output name. |
