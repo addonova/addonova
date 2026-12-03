@@ -117,7 +117,6 @@ describe('CLI argument parsing', () => {
       'pnpm',
       '--no-git',
       '--force',
-      '--offline',
     ]);
 
     expect(options).toEqual({
@@ -127,7 +126,6 @@ describe('CLI argument parsing', () => {
       packageManager: 'pnpm',
       git: false,
       force: true,
-      offline: true,
       browsers: [],
       include: [],
       exclude: [],
