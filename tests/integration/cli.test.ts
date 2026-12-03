@@ -46,7 +46,7 @@ describe('CLI runner', () => {
     const { io, stdout, stderr } = createIo(root);
 
     const exitCode = await runCli(
-      ['init', 'app', '--template', 'vanilla-ts', '--no-git', '--offline'],
+      ['init', 'app', '--template', 'vanilla-ts', '--no-git',],
       io,
     );
 
@@ -565,7 +565,7 @@ async function initTemplate(
 ): Promise<void> {
   const { io, stderr } = createIo(parent);
   const exitCode = await runCli(
-    ['init', directory, '--template', template, '--no-git', '--offline'],
+    ['init', directory, '--template', template, '--no-git',],
     io,
   );
 
