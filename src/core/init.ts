@@ -419,7 +419,6 @@ function defaultGitInit(root: string): Promise<boolean> {
     const child = spawn('git', ['init'], {
       cwd: root,
       stdio: 'ignore',
-      shell: true,
     });
 
     child.once('error', reject);
