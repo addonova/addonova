@@ -51,6 +51,21 @@ describe('browser binary detection', () => {
     expect(binary).toBe(expected);
   });
 
+  it('detects Windows Opera installations', () => {
+    const expected =
+      'C:\\Users\\test\\AppData\\Local\\Programs\\Opera\\opera.exe';
+    const binary = tryFindBrowserBinary({
+      target: 'opera',
+      platform: 'win32',
+      env: {
+        LOCALAPPDATA: 'C:\\Users\\test\\AppData\\Local',
+      },
+      exists: (candidate) => candidate === expected,
+    });
+
+    expect(binary).toBe(expected);
+  });
+
   it('resolves bare command names through PATH and PATHEXT', () => {
     const expected = 'C:\\Tools\\chrome.CMD';
     const binary = tryFindBrowserBinary({
