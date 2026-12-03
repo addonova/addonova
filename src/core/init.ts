@@ -15,7 +15,13 @@ import { fileURLToPath } from 'node:url';
 import { AddonovaError } from './errors.ts';
 import { ADDONOVA_VERSION } from './version.ts';
 
-export const BUILTIN_TEMPLATES = ['vanilla-ts', 'vanilla-js', 'react'] as const;
+export const BUILTIN_TEMPLATES = [
+  'vanilla-js',
+  'vanilla-ts',
+  'react',
+  'vue',
+  'svelte',
+] as const;
 
 export type BuiltinTemplate = (typeof BUILTIN_TEMPLATES)[number];
 
@@ -24,15 +30,21 @@ export const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
 export const TEMPLATE_LABELS: Readonly<Record<BuiltinTemplate, string>> = {
-  'vanilla-ts': 'Vanilla TypeScript',
   'vanilla-js': 'Vanilla JavaScript',
+  'vanilla-ts': 'Vanilla TypeScript',
   react: 'React + TypeScript',
+  vue: 'Vue + TypeScript',
+  svelte: 'Svelte + TypeScript',
 };
 
 export const DEFAULT_TEMPLATE: BuiltinTemplate = 'vanilla-ts';
 
 const TEMPLATE_ALIASES: Readonly<Record<string, BuiltinTemplate>> = {
-  vanilla: 'vanilla-ts',
+  javascript: 'vanilla-js',
+  js: 'vanilla-js',
+  ts: 'vanilla-ts',
+  typescript: 'vanilla-ts',
+  vanilla: 'vanilla-js',
 };
 
 const TEMPLATES_DIR = fileURLToPath(new URL('../../templates/', import.meta.url));
