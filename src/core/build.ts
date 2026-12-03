@@ -324,6 +324,7 @@ export function toBundlerBuildInput(
     metafile: true,
     ...(Object.keys(alias).length === 0 ? {} : { alias }),
     ...(Object.keys(define).length === 0 ? {} : { define }),
+    ...(config.loader === undefined ? {} : { loader: config.loader }),
     external: [...browserApi.external],
     ...(transforms === undefined ? {} : { transforms }),
   };
