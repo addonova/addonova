@@ -5,7 +5,6 @@ import {
   readdir,
   readFile,
   rename,
-  rm,
   stat,
   writeFile,
 } from 'node:fs/promises';
@@ -68,15 +67,6 @@ const TEXT_EXTENSIONS = new Set([
   '.yaml',
 ]);
 
-const REMOTE_TEMPLATE_PATTERN =
-  /^(?:gh:|github:)[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.\-/]+)?(?:#[A-Za-z0-9_.\-/]+)?$/;
-
-const GITHUB_URL_PREFIX = 'https://github.com/';
-
-export interface TemplateDownloader {
-  download(source: string, dir: string): Promise<void>;
-}
-
 export interface InitProjectOptions {
   cwd: string;
   directory?: string;
@@ -84,9 +74,7 @@ export interface InitProjectOptions {
   packageManager?: PackageManager;
   git?: boolean;
   force?: boolean;
-  offline?: boolean;
   env?: NodeJS.ProcessEnv;
-  downloader?: TemplateDownloader;
   gitInit?: (root: string) => Promise<boolean>;
 }
 
@@ -108,38 +96,22 @@ export async function initProject(
       ? DEFAULT_TEMPLATE
       : options.template.trim();
   const builtin = resolveBuiltinTemplate(templateInput);
-  const remoteSource =
-    builtin === null ? normalizeRemoteTemplate(templateInput) : null;
   const root = path.resolve(options.cwd, options.directory ?? '.');
   const warnings: string[] = [];
+
+  if (builtin === null) {
+    throw unknownTemplateError(templateInput);
+  }
 
   await assertTargetDirectory(root, options.force === true);
   await mkdir(root, { recursive: true });
 
-  const downloader = options.downloader ?? defaultDownloader;
-
-  if (builtin !== null) {
-    const bundled = path.join(TEMPLATES_DIR, builtin);
-
-    if (await isDirectory(bundled)) {
-      await copyDirectory(bundled, root);
-    } else if (options.offline === true) {
-      throw missingTemplatesError(builtin);
-    } else {
-      await downloadRemote(
-        `gh:addonova/addonova/templates/${builtin}`,
-        root,
-        downloader,
-      );
-    }
-  } else {
-    if (options.offline === true) {
-      throw offlineError(templateInput);
-    }
-
-    await downloadRemote(remoteSource ?? templateInput, root, downloader);
+  const bundled = path.join(TEMPLATES_DIR, builtin);
+  if (!(await isDirectory(bundled))) {
+    throw missingTemplatesError(builtin);
   }
 
+  await copyDirectory(bundled, root);
   await finalizeTemplate(root);
 
   const gitInitialized =
@@ -157,11 +129,8 @@ export async function initProject(
 
   return {
     root,
-    template: builtin ?? remoteSource ?? templateInput,
-    label:
-      builtin === null
-        ? (remoteSource ?? templateInput)
-        : TEMPLATE_LABELS[builtin],
+    template: builtin,
+    label: TEMPLATE_LABELS[builtin],
     packageManager,
     gitInitialized,
     files,
@@ -227,79 +196,14 @@ export async function detectPackageManager(options: {
   return 'npm';
 }
 
-function normalizeRemoteTemplate(value: string): string {
-  const trimmed = value.trim();
-  const source = toGigetSource(trimmed);
 
-  if (hasTraversal(source)) {
-    throw new AddonovaError({
-      code: 'ADDONOVA_INIT_TEMPLATE_INVALID',
-      severity: 'error',
-      message: `Invalid template source "${trimmed}".`,
-      suggestion: 'Template paths cannot contain "." or ".." segments.',
-    });
-  }
-
-  if (!REMOTE_TEMPLATE_PATTERN.test(source)) {
-    if (!trimmed.includes('/') && !trimmed.startsWith(GITHUB_URL_PREFIX)) {
-      throw new AddonovaError({
-        code: 'ADDONOVA_INIT_TEMPLATE_UNKNOWN',
-        severity: 'error',
-        message: `Unknown template "${trimmed}".`,
-        suggestion: `Use one of: ${BUILTIN_TEMPLATES.join(
-          ', ',
-        )}, or a GitHub source such as gh:owner/repo.`,
-      });
-    }
-
-    throw new AddonovaError({
-      code: 'ADDONOVA_INIT_TEMPLATE_INVALID',
-      severity: 'error',
-      message: `Invalid template source "${trimmed}".`,
-      suggestion:
-        'Use gh:owner/repo, gh:owner/repo/path#ref, owner/repo, or a GitHub URL.',
-    });
-  }
-
-  return source;
-}
-
-function hasTraversal(source: string): boolean {
-  const [withoutRef = ''] = source.split('#');
-
-  return withoutRef
-    .replace(/^(?:gh:|github:)/, '')
-    .split('/')
-    .some((segment) => segment === '.' || segment === '..');
-}
-
-function toGigetSource(value: string): string {
-  if (value.startsWith(GITHUB_URL_PREFIX)) {
-    const parts = value.slice(GITHUB_URL_PREFIX.length).split('/');
-    const owner = parts[0];
-    const repo = parts[1];
-
-    if (owner === undefined || repo === undefined || repo === '') {
-      return value;
-    }
-
-    const mode = parts[2];
-    const ref = parts[3];
-
-    if (mode === 'tree' && ref !== undefined && ref !== '') {
-      const subpath = parts.slice(4).join('/');
-
-      return `gh:${owner}/${repo}${subpath === '' ? '' : `/${subpath}`}#${ref}`;
-    }
-
-    return `gh:${owner}/${repo}`;
-  }
-
-  if (value.startsWith('gh:') || value.startsWith('github:')) {
-    return value;
-  }
-
-  return `gh:${value}`;
+function unknownTemplateError(template: string): AddonovaError {
+  return new AddonovaError({
+    code: 'ADDONOVA_INIT_TEMPLATE_UNKNOWN',
+    severity: 'error',
+    message: `Unknown template "${template}".`,
+    suggestion: `Use one of: ${BUILTIN_TEMPLATES.join(', ')}.`,
+  });
 }
 
 async function assertTargetDirectory(
@@ -310,86 +214,90 @@ async function assertTargetDirectory(
 
   try {
     info = await stat(root);
-  } catch {
-    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return;
+    }
+
+    throw error;
   }
 
   if (!info.isDirectory()) {
     throw new AddonovaError({
       code: 'ADDONOVA_INIT_DIRECTORY_INVALID',
       severity: 'error',
-      message: `Cannot create a project at "${root}" because it is not a directory.`,
-      suggestion: 'Pass a directory path that does not point to a file.',
+      message: `Target path is not a directory: ${root}`,
+      suggestion: 'Choose a different directory or remove the existing file.',
     });
   }
 
-  if (force) {
-    return;
-  }
+  const entries = await readdir(root);
 
-  const entries = (await readdir(root)).filter((entry) => entry !== '.git');
-
-  if (entries.length > 0) {
+  if (entries.length > 0 && !force) {
     throw new AddonovaError({
       code: 'ADDONOVA_INIT_DIRECTORY_NOT_EMPTY',
       severity: 'error',
-      message: `The directory "${root}" is not empty.`,
-      suggestion: 'Choose an empty directory or pass --force to scaffold into it.',
+      message: `Target directory is not empty: ${root}`,
+      suggestion: 'Use --force to scaffold into a non-empty directory.',
     });
   }
 }
 
-async function copyDirectory(source: string, target: string): Promise<void> {
-  await mkdir(target, { recursive: true });
+async function copyDirectory(source: string, destination: string): Promise<void> {
   const entries = await readdir(source, { withFileTypes: true });
 
   for (const entry of entries) {
     const from = path.join(source, entry.name);
-    const to = path.join(target, entry.name);
+    const to = path.join(destination, entry.name);
 
     if (entry.isDirectory()) {
+      await mkdir(to, { recursive: true });
       await copyDirectory(from, to);
-    } else {
+    } else if (entry.isFile()) {
       await cp(from, to, { force: true });
     }
   }
 }
 
 async function finalizeTemplate(root: string): Promise<void> {
-  const gitignore = path.join(root, '_gitignore');
-
-  if (await isFile(gitignore)) {
-    const target = path.join(root, '.gitignore');
-
-    if (await exists(target)) {
-      await rm(gitignore, { force: true });
-    } else {
-      await rename(gitignore, target);
-    }
-  }
-
   const projectName = projectNameFromDirectory(root);
   const projectTitle = projectTitleFromName(projectName);
 
-  for (const relativePath of await listFiles(root)) {
-    if (!TEXT_EXTENSIONS.has(path.extname(relativePath).toLowerCase())) {
-      continue;
-    }
+  await walk(root);
 
-    const absolutePath = path.join(root, relativePath);
-    const contents = await readFile(absolutePath, 'utf8');
+  async function walk(directory: string): Promise<void> {
+    const entries = await readdir(directory, { withFileTypes: true });
 
-    if (!contents.includes('__')) {
-      continue;
-    }
+    for (const entry of entries) {
+      const filePath = path.join(directory, entry.name);
 
-    const next = contents
-      .replaceAll('__PROJECT_NAME__', projectName)
-      .replaceAll('__PROJECT_TITLE__', projectTitle)
-      .replaceAll('__ADDONOVA_VERSION__', ADDONOVA_VERSION);
+      if (entry.isDirectory()) {
+        await walk(filePath);
+        continue;
+      }
 
-    if (next !== contents) {
-      await writeFile(absolutePath, next);
+      if (!entry.isFile()) {
+        continue;
+      }
+
+      if (entry.name === '_gitignore') {
+        await rename(filePath, path.join(directory, '.gitignore'));
+        continue;
+      }
+
+      if (!TEXT_EXTENSIONS.has(path.extname(entry.name))) {
+        continue;
+      }
+
+      const source = await readFile(filePath, 'utf8');
+      const next = source
+        .replaceAll('__PROJECT_NAME__', projectName)
+        .replaceAll('__PROJECT_TITLE__', projectTitle)
+        .replaceAll('__ADDONOVA_VERSION__', ADDONOVA_VERSION);
+
+      if (next !== source) {
+        await writeFile(filePath, next, 'utf8');
+      }
     }
   }
 }
@@ -431,33 +339,6 @@ function defaultGitInit(root: string): Promise<boolean> {
     });
   });
 }
-
-async function downloadRemote(
-  source: string,
-  root: string,
-  downloader: TemplateDownloader,
-): Promise<void> {
-  try {
-    await downloader.download(source, root);
-  } catch (error) {
-    throw new AddonovaError({
-      code: 'ADDONOVA_INIT_DOWNLOAD_FAILED',
-      severity: 'error',
-      message: `Failed to download template "${source}".`,
-      suggestion:
-        'Check the template name and network connection, or use a bundled template with --offline.',
-      cause: error,
-    });
-  }
-}
-
-const defaultDownloader: TemplateDownloader = {
-  async download(source: string, dir: string): Promise<void> {
-    const { downloadTemplate } = await import('giget');
-
-    await downloadTemplate(source, { dir, force: true });
-  },
-};
 
 async function listFiles(root: string): Promise<string[]> {
   const files: string[] = [];
@@ -545,23 +426,11 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
-function offlineError(template: string): AddonovaError {
-  return new AddonovaError({
-    code: 'ADDONOVA_INIT_OFFLINE',
-    severity: 'error',
-    message: `Template "${template}" is not bundled and cannot be downloaded in offline mode.`,
-    suggestion: `Use a bundled template (${BUILTIN_TEMPLATES.join(
-      ', ',
-    )}) or remove --offline.`,
-  });
-}
-
 function missingTemplatesError(template: string): AddonovaError {
   return new AddonovaError({
     code: 'ADDONOVA_INIT_TEMPLATES_MISSING',
     severity: 'error',
-    message: `The bundled "${template}" template could not be found.`,
-    suggestion:
-      'Reinstall addonova, or remove --offline to download the template.',
+    message: `The bundled \"${template}\" template could not be found.`,
+    suggestion: 'Reinstall addonova to restore the bundled templates.',
   });
 }
