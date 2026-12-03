@@ -19,9 +19,7 @@ interface InitProjectOptions {
   packageManager?: PackageManager;
   git?: boolean;
   force?: boolean;
-  offline?: boolean;
   env?: NodeJS.ProcessEnv;
-  downloader?: TemplateDownloader;
   gitInit?: (root: string) => Promise<boolean>;
 }
 
@@ -39,7 +37,7 @@ interface InitProjectResult {
 Constants and helpers:
 
 ```ts
-const BUILTIN_TEMPLATES = ['vanilla-ts', 'vanilla-js', 'react'];
+const BUILTIN_TEMPLATES = ['vanilla-js', 'vanilla-ts', 'react', 'vue', 'svelte'];
 const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'];
 const DEFAULT_TEMPLATE = 'vanilla-ts';
 const TEMPLATE_LABELS: Record<BuiltinTemplate, string>;
