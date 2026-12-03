@@ -76,7 +76,7 @@ describe('initProject', () => {
         'utf8',
       );
 
-      expect(packageJson.dependencies?.['@addonova/browser']).toBe('^0.2.0');
+      expect(packageJson.dependencies?.['@addonova/browser']).toBe('^0.3.0');
       expect(config).toContain("browserApi: 'bundle'");
       expect(config).toContain("default_locale: 'en'");
       expect(config).toContain("name: '__MSG_app_name__'");
@@ -84,15 +84,37 @@ describe('initProject', () => {
       expect(background).toContain("from '@addonova/browser'");
       expect(locale).toContain('@app_name\nMy Extension');
       expect(locale).not.toContain('__PROJECT_TITLE__');
+
+      if (template === 'vue') {
+        expect(packageJson.dependencies?.vue).toBeDefined();
+        expect(
+          existsSync(
+            path.join(result.root, 'src', 'entrypoints', 'popup', 'main.ts'),
+          ),
+        ).toBe(true);
+      }
+
+      if (template === 'svelte') {
+        expect(packageJson.dependencies?.svelte).toBeDefined();
+        expect(config).toContain("loader: { '.svelte': 'js' }");
+        expect(config).toContain("from 'svelte/compiler'");
+        expect(
+          existsSync(
+            path.join(result.root, 'src', 'entrypoints', 'popup', 'App.svelte'),
+          ),
+        ).toBe(true);
+      }
     });
   }
 
   it('resolves template names and aliases', () => {
-    expect(resolveBuiltinTemplate('vanilla')).toBe('vanilla-ts');
+    expect(resolveBuiltinTemplate('vanilla')).toBe('vanilla-js');
+    expect(resolveBuiltinTemplate('javascript')).toBe('vanilla-js');
+    expect(resolveBuiltinTemplate('typescript')).toBe('vanilla-ts');
     expect(resolveBuiltinTemplate('REACT')).toBe('react');
     expect(resolveBuiltinTemplate('missing')).toBeNull();
     expect(isBuiltinTemplate('vanilla-js')).toBe(true);
-    expect(isBuiltinTemplate('svelte')).toBe(false);
+    expect(isBuiltinTemplate('svelte')).toBe(true);
   });
 
   it('defaults to vanilla-ts in the current directory', async () => {
@@ -141,7 +163,7 @@ describe('initProject', () => {
     const base = createTempDirectory();
 
     await expectError(
-      initProject({ cwd: base, template: 'svelte', git: false }),
+      initProject({ cwd: base, template: 'angular', git: false }),
       'ADDONOVA_INIT_TEMPLATE_UNKNOWN',
     );
     await expectError(
