@@ -1,27 +1,73 @@
 import path from 'node:path';
 
-import { initProject } from '../../core/init.ts';
+import { DEFAULT_TEMPLATE, initProject } from '../../core/init.ts';
 import type { PackageManager } from '../../core/init.ts';
 import type { CliOptions } from '../args.ts';
 import type { CliIo } from '../command.ts';
-import { getCliStyle, SYMBOLS } from '../style.ts';
+import {
+  createInitPrompter,
+  TEMPLATE_CHOICES,
+} from '../prompts.ts';
+import type { InitPrompter } from '../prompts.ts';
+import { getCliStyle, isInteractive, SYMBOLS } from '../style.ts';
 
 export interface InitCommandContext {
   cwd: string;
   options: CliOptions;
   io: CliIo;
+  interactive?: boolean;
+  prompter?: InitPrompter;
 }
 
 export async function initCommand(context: InitCommandContext): Promise<number> {
   const style = getCliStyle(context.io);
+  const interactive = context.interactive ?? isInteractive(context.io);
+  const prompter =
+    context.prompter ?? (interactive ? createInitPrompter() : null);
+  let directory = context.options.directory;
+  let template = context.options.template;
+  let introShown = false;
+
+  if (prompter !== null && interactive) {
+    const showIntro = (): void => {
+      if (!introShown) {
+        prompter.intro('addonova init');
+        introShown = true;
+      }
+    };
+
+    if (template === undefined) {
+      showIntro();
+      const selected = await prompter.selectTemplate(
+        TEMPLATE_CHOICES,
+        DEFAULT_TEMPLATE,
+      );
+
+      if (selected === null) {
+        prompter.cancel('Init cancelled.');
+        return 0;
+      }
+
+      template = selected;
+    }
+
+    if (directory === undefined) {
+      showIntro();
+      const name = await prompter.projectName();
+
+      if (name === null) {
+        prompter.cancel('Init cancelled.');
+        return 0;
+      }
+
+      directory = name;
+    }
+  }
+
   const result = await initProject({
     cwd: context.cwd,
-    ...(context.options.directory === undefined
-      ? {}
-      : { directory: context.options.directory }),
-    ...(context.options.template === undefined
-      ? {}
-      : { template: context.options.template }),
+    ...(directory === undefined ? {} : { directory }),
+    ...(template === undefined ? {} : { template }),
     ...(context.options.packageManager === undefined
       ? {}
       : { packageManager: context.options.packageManager }),
@@ -62,6 +108,10 @@ export async function initCommand(context: InitCommandContext): Promise<number> 
   );
 
   context.io.stdout.write(`${lines.join('\n')}\n`);
+
+  if (prompter !== null && introShown) {
+    prompter.outro('Scaffold complete.');
+  }
 
   return 0;
 }
