@@ -18,6 +18,8 @@ const FIREFOX_PROTECTED_FLAGS = new Set([
   '--profile',
   '--remote-debugging-port',
   '--remote-debugging-address',
+  '--wait-for-browser',
+  '-wait-for-browser',
   '-new-instance',
   '-no-remote',
 ]);
@@ -161,7 +163,8 @@ export function buildFirefoxArgs(options: LaunchBrowserOptions): string[] {
     '--no-remote',
     '--profile',
     options.profile.path,
-    '--remote-debugging-port=0',
+    '--remote-debugging-port',
+    '0',
   ];
 
   const customArgs = stripProfileArgs(options.config.firefoxArgs, 'firefox');
@@ -186,6 +189,29 @@ export function buildFirefoxArgs(options: LaunchBrowserOptions): string[] {
 function isProtectedFirefoxArgument(argument: string): boolean {
   const flag = argument.split('=', 1)[0] ?? argument;
   return FIREFOX_PROTECTED_FLAGS.has(flag);
+}
+
+export function normalizeFirefoxBidiUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.pathname === '' || parsed.pathname === '/') {
+      parsed.pathname = '/session';
+    }
+
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+function describeRecentOutput(browserProcess: ManagedProcess): string {
+  const lines = [browserProcess.stderr, browserProcess.stdout]
+    .flatMap((reader) => reader?.getRecentLines() ?? [])
+    .filter((line) => line.trim().length > 0)
+    .slice(-10);
+
+  return lines.length > 0 ? ` Recent output:\n${lines.join('\n')}` : '';
 }
 
 function waitForBidiUrl(
@@ -215,7 +241,7 @@ function waitForBidiUrl(
     const timer = setTimeout(() => {
       fail(
         new Error(
-          `Timed out waiting for Firefox WebDriver BiDi output after ${timeoutMs}ms.`,
+          `Timed out waiting for Firefox WebDriver BiDi output after ${timeoutMs}ms.${describeRecentOutput(browserProcess)}`,
         ),
       );
     }, timeoutMs);
@@ -224,7 +250,9 @@ function waitForBidiUrl(
       browserProcess.onExit(() => {
         fail(
           browserProcess.spawnError ??
-            new Error('The Firefox process exited before WebDriver BiDi was ready.'),
+            new Error(
+              `The Firefox process exited before WebDriver BiDi was ready.${describeRecentOutput(browserProcess)}`,
+            ),
         );
       }),
     );
@@ -236,7 +264,7 @@ function waitForBidiUrl(
 
           if (match?.[1] !== undefined) {
             cleanup();
-            resolve(match[1]);
+            resolve(normalizeFirefoxBidiUrl(match[1]));
           }
         }),
       );
