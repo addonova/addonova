@@ -6,6 +6,17 @@ All notable changes to `addonova` are documented here.
 ## [Unreleased]
 
 
+## [1.2.1] - 2026-12-03
+
+### Fixed
+
+- `addonova init` no longer spawns `git init` with `shell: true`, avoiding the
+  Node `DEP0190` deprecation warning.
+- Windows Opera detection now checks `opera.exe` candidates in addition to
+  `launcher.exe`, preventing false `ADDONOVA_BROWSER_FALLBACK` warnings when
+  Opera is installed.
+
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
