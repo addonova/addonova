@@ -5,6 +5,22 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `addonova init` now prompts interactively with a template selector and project
+  name using `@clack/prompts`. Arrow keys navigate, Enter selects, and Esc
+  cancels without writing files.
+- Added bundled `vue` and `svelte` templates. The Svelte template uses the new
+  `loader` config with a compiler plugin.
+- Added a `loader` configuration option to map extra file extensions to bundler
+  loaders.
+
+### Changed
+
+- The `vanilla` template alias now maps to `vanilla-js`. Added `javascript`,
+  `js`, `ts`, and `typescript` aliases.
+- The minimum supported Node.js version is now `20.12`.
+
 ### Fixed
 
 - Fixed Firefox launches on Windows. `--remote-debugging-port` and `0` are now
