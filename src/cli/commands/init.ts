@@ -75,9 +75,6 @@ export async function initCommand(context: InitCommandContext): Promise<number> 
     ...(context.options.force === undefined
       ? {}
       : { force: context.options.force }),
-    ...(context.options.offline === undefined
-      ? {}
-      : { offline: context.options.offline }),
     ...(context.io.env === undefined ? {} : { env: context.io.env }),
   });
 
