@@ -285,6 +285,9 @@ function withKeypress<T>(
       if (input.isTTY === true && typeof input.setRawMode === 'function') {
         input.setRawMode(previousRawMode);
       }
+      if (input.isTTY === true) {
+        input.pause();
+      }
       resolve(value);
     };
 
