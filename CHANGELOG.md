@@ -5,6 +5,13 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-04
+
+### Fixed
+
+- `addonova init` no longer hangs after scaffold completion in interactive
+  terminals by pausing TTY stdin when a prompt settles.
+
 ## [1.2.2] - 2026-12-03
 
 ### Removed
