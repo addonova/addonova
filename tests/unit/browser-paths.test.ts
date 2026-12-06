@@ -66,6 +66,21 @@ describe('browser binary detection', () => {
     expect(binary).toBe(expected);
   });
 
+  it('detects Windows Naver Whale installations', () => {
+    const expected =
+      'C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe';
+    const binary = tryFindBrowserBinary({
+      target: 'naver',
+      platform: 'win32',
+      env: {
+        ProgramFiles: 'C:\\Program Files',
+      },
+      exists: (candidate) => candidate === expected,
+    });
+
+    expect(binary).toBe(expected);
+  });
+
   it('resolves bare command names through PATH and PATHEXT', () => {
     const expected = 'C:\\Tools\\chrome.CMD';
     const binary = tryFindBrowserBinary({
