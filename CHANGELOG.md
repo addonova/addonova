@@ -5,6 +5,12 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-06
+
+### Fixed
+
+- Windows Naver Whale detection now checks `Naver\Naver Whale\Application\whale.exe` candidates, preventing false `naver` browser-not-found reports when Whale is installed.
+
 ## [1.2.3] - 2026-12-04
 
 ### Fixed
