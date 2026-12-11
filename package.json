@@ -1,6 +1,6 @@
 {
   "name": "addonova",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Next-gen browser extension framework",
   "type": "module",
   "bin": {
