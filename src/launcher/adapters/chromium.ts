@@ -56,15 +56,23 @@ export const chromiumAdapter: BrowserAdapter = {
       } catch (error) {
         await browserProcess.terminate(1_000);
 
-        if (isMethodNotFoundError(error)) {
-          return null;
-        }
-
         if (browserProcess.spawnError !== null) {
           throw launchError(options, browserProcess.spawnError);
         }
 
-        throw extensionLoadError(options, error);
+        if (isMethodNotFoundError(error)) {
+          return null;
+        }
+
+        options.onWarning?.({
+          code: 'ADDONOVA_BROWSER_EXTENSION_LOAD_FAILED',
+          severity: 'warning',
+          message: `CDP extension loading failed for ${options.target} (${getErrorMessage(error)}). Falling back to --load-extension.`,
+          suggestion:
+            'If reload is unreliable, make sure the browser supports Chromium extension debugging.',
+        });
+
+        return null;
       }
     };
 
