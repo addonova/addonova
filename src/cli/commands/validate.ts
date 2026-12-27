@@ -29,6 +29,9 @@ export function validateCommand(context: CommandContext): number {
       srcDir: context.config.srcDir ?? 'src',
       publicDir: context.config.publicDir,
       defaultLocale: getManifestDefaultLocale(resolvedManifest),
+      ...(browser.locales === undefined
+        ? {}
+        : { includeLocales: browser.locales }),
     });
     const builtManifest = buildManifest(context.config.manifest, browser, {
       mode: context.config.mode,

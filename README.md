@@ -200,7 +200,7 @@ export default defineConfig({
 | `entrypoints` | string, string[], or object | discovered | Scripts, HTML files, styles, or assets to build. Overrides convention discovery. |
 | `srcDir` | string | `src` | Source directory, resolved from the config file. |
 | `entrypointsDir` | string | `entrypoints` | Entrypoint directory relative to `srcDir`. |
-| `browsers` | target[] or override object | `['chrome']` | Targets to build: `chrome`, `chromium`, `edge`, `firefox`, `opera`, or `naver`. Overrides may set manifest fields. |
+| `browsers` | target[] or override object | `['chrome']` | Targets to build: `chrome`, `chromium`, `edge`, `firefox`, `opera`, or `naver`. Overrides may set manifest fields and `locales?: string[]` per browser. |
 | `manifestVersion` | `2` or `3` | target default | Validated default manifest version for every target without a more specific override. |
 | `manifest` | object or function | `{}` | Base manifest merged into every target. Functions receive `{ browser, manifestVersion, mode, command }`. |
 | `convertManifest` | boolean | `true` | Convert MV3-first fields to MV2 and back per target. |
@@ -257,17 +257,33 @@ direct object or nested under `manifest`:
 export default {
   browsers: {
     chrome: {
+      manifest_version: 3,
+      minimum_chrome_version: '120',
+      locales: ['en', 'bn', 'hi'],
       background: { service_worker: 'background.js' },
     },
     firefox: {
-      background: { scripts: ['background.js'] },
+      manifest_version: 2,
       browser_specific_settings: {
         gecko: { id: 'my-extension@example.com' },
       },
     },
+    opera: {
+      manifest_version: 3,
+      locales: ['en', 'ko', 'ja'],
+    },
+    naver: {
+      manifest_version: 3,
+      locales: ['en', 'ko'],
+    },
   },
 };
 ```
+
+When `locales` is omitted, Addonova includes all available locales for that
+browser. When specified, only the selected locales are included for that
+browser's output and manifest validation. Locale filtering is independent per
+browser.
 
 Nested manifest fields are deep-merged. Unsupported fields are reported as
 warnings or errors; they are never silently removed.
@@ -470,7 +486,7 @@ during `dev`.
 
 ### Localized manifests
 
-Addonova supports two locale source layouts:
+Addonova supports two locale source layouts (all locales by default, or a per-browser subset via `browsers.<target>.locales`):
 
 - Standard Chromium `messages.json` files in `public/_locales/<locale>/messages.json`.
   These are copied to the output and validated in place.

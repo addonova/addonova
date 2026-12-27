@@ -310,6 +310,36 @@ describe('CLI runner', () => {
     expect(existsSync(path.join(root, 'dist'))).toBe(false);
   });
 
+  it('validates per-browser locale selections independently', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  entrypoints: { background: 'src/background.ts' },
+  browsers: {
+    chrome: { manifest_version: 3, locales: ['en', 'bn'] },
+    firefox: { manifest_version: 2, locales: ['en', 'hi'] },
+  },
+  manifest: {
+    name: '__MSG_app_name__',
+    version: '1.0.0',
+    default_locale: 'en',
+  },
+};
+`,
+      'src/background.ts': 'export {};\n',
+      'src/_locales/en.i18n': '@app_name\nApp\n',
+      'src/_locales/bn.i18n': '@app_name\nঅ্যাপ\n',
+      'src/_locales/hi.i18n': '@app_name\nऐप\n',
+    });
+    const { io, stdout, stderr } = createIo(root);
+
+    const exitCode = await runCli(['validate'], io);
+
+    expect(exitCode).toBe(0);
+    expect(stderr()).toBe('');
+    expect(stdout()).toContain('Validated chrome MV3');
+    expect(stdout()).toContain('Validated firefox MV2');
+  });
+
   it('reports localized manifest validation errors', async () => {
     const root = createProject({
       'addonova.config.ts': `export default {

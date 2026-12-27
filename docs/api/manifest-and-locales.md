@@ -76,11 +76,13 @@ interface CollectLocalesOptions {
   srcDir: string;
   publicDir: string;
   defaultLocale?: string;
+  includeLocales?: readonly string[];
 }
 ```
 
 Reads `public/_locales` and `src/<srcDir>/_locales`, normalizing flat and standard
-layouts.
+layouts. When `includeLocales` is provided, only those locales are collected;
+missing requested locales are reported as `ADDONOVA_LOCALES_MISSING`.
 
 ## `validateManifestLocales`
 

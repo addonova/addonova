@@ -40,7 +40,7 @@ works at runtime.
 | `entrypoints` | string, string[], or object | discovered | Overrides convention discovery. |
 | `srcDir` | string | `src` | Source directory, resolved from the config file. |
 | `entrypointsDir` | string | `entrypoints` | Entrypoint directory relative to `srcDir`. |
-| `browsers` | target[] or object | `['chrome']` | Targets (`chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`) and per-browser manifest overrides. |
+| `browsers` | target[] or object | `['chrome']` | Targets (`chrome`, `chromium`, `edge`, `firefox`, `opera`, `naver`) and per-browser manifest overrides/locales. |
 | `manifestVersion` | `2` or `3` | target default | Validated default version for targets without a more specific override. |
 | `manifest` | object or function | `{}` | Base manifest merged into every target. |
 | `define` | object | `{}` | Build-time string defines shared by every target. |

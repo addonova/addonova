@@ -43,6 +43,7 @@ export interface CollectLocalesOptions {
   srcDir: string;
   publicDir: string;
   defaultLocale?: string | undefined;
+  includeLocales?: readonly string[] | undefined;
 }
 
 export interface LocaleParseResult {
@@ -66,12 +67,14 @@ export function collectLocales(
   const catalogs = new Map<string, LocaleCatalog>();
   const files: LocaleOutputFile[] = [];
   const diagnostics: Diagnostic[] = [];
+  const includeLocales = normalizeRequestedLocales(options.includeLocales);
 
   collectStandardLocales(
     path.resolve(options.publicDir, '_locales'),
     options.defaultLocale,
     catalogs,
     diagnostics,
+    includeLocales,
   );
   collectFlatLocales(
     path.resolve(options.root, options.srcDir, '_locales'),
@@ -79,7 +82,22 @@ export function collectLocales(
     catalogs,
     files,
     diagnostics,
+    includeLocales,
   );
+
+  if (includeLocales !== undefined) {
+    for (const locale of includeLocales.requested) {
+      if (!catalogs.has(locale.normalized)) {
+        diagnostics.push({
+          code: 'ADDONOVA_LOCALES_MISSING',
+          severity: 'error',
+          message: `Requested locale "${locale.value}" was not found in _locales sources.`,
+          suggestion:
+            'Add the locale under src/_locales or public/_locales, or remove it from browsers.<target>.locales.',
+        });
+      }
+    }
+  }
 
   return { catalogs, files, diagnostics };
 }
@@ -487,6 +505,7 @@ function collectStandardLocales(
   defaultLocale: string | undefined,
   catalogs: Map<string, LocaleCatalog>,
   diagnostics: Diagnostic[],
+  includeLocales: NormalizedRequestedLocales | undefined,
 ): void {
   if (!existsSync(directory)) {
     return;
@@ -517,6 +536,15 @@ function collectStandardLocales(
     }
 
     const locale = entry.name;
+    const normalizedLocale = normalizeLocale(locale);
+
+    if (
+      includeLocales !== undefined &&
+      !includeLocales.normalized.has(normalizedLocale)
+    ) {
+      continue;
+    }
+
     const severity = getLocaleSeverity(locale, defaultLocale);
 
     if (!isValidLocaleCode(locale)) {
@@ -554,7 +582,6 @@ function collectStandardLocales(
       continue;
     }
 
-    const normalizedLocale = normalizeLocale(locale);
     const existing = catalogs.get(normalizedLocale);
 
     if (existing !== undefined) {
@@ -582,6 +609,7 @@ function collectFlatLocales(
   catalogs: Map<string, LocaleCatalog>,
   files: LocaleOutputFile[],
   diagnostics: Diagnostic[],
+  includeLocales: NormalizedRequestedLocales | undefined,
 ): void {
   if (!existsSync(directory)) {
     return;
@@ -617,14 +645,21 @@ function collectFlatLocales(
 
     const locale = entry.name.slice(0, -'.i18n'.length);
     const sourcePath = path.join(directory, entry.name);
+    const normalizedLocale = normalizeLocale(locale);
+
+    if (
+      includeLocales !== undefined &&
+      !includeLocales.normalized.has(normalizedLocale)
+    ) {
+      continue;
+    }
+
     const severity = getLocaleSeverity(locale, defaultLocale);
 
     if (!isValidLocaleCode(locale)) {
       diagnostics.push(invalidLocaleCodeDiagnostic(locale, severity, sourcePath));
       continue;
     }
-
-    const normalizedLocale = normalizeLocale(locale);
     const existing = catalogs.get(normalizedLocale);
 
     if (existing !== undefined) {
@@ -827,6 +862,41 @@ function defaultLocaleSuggestion(
   }
 
   return `Set manifest.default_locale to one of: ${locales.join(', ')}.`;
+}
+
+interface RequestedLocale {
+  value: string;
+  normalized: string;
+}
+
+interface NormalizedRequestedLocales {
+  requested: readonly RequestedLocale[];
+  normalized: ReadonlySet<string>;
+}
+
+function normalizeRequestedLocales(
+  locales: readonly string[] | undefined,
+): NormalizedRequestedLocales | undefined {
+  if (locales === undefined) {
+    return undefined;
+  }
+
+  const requested: RequestedLocale[] = [];
+  const normalized = new Set<string>();
+
+  for (const locale of locales) {
+    const value = locale.trim();
+    const key = normalizeLocale(value);
+
+    if (normalized.has(key)) {
+      continue;
+    }
+
+    normalized.add(key);
+    requested.push({ value, normalized: key });
+  }
+
+  return { requested, normalized };
 }
 
 function getLocaleSeverity(

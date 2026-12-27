@@ -140,6 +140,70 @@ describe('configuration resolution', () => {
     ]);
   });
 
+  it('normalizes per-browser locales and keeps them out of manifest overrides', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  browsers: {
+    chrome: { locales: ['en', 'bn', 'hi'], action: { default_title: 'Demo' } },
+    firefox: { manifest_version: 2 },
+  },
+};
+`,
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+
+    expect(config.browsers).toEqual([
+      {
+        target: 'chrome',
+        manifestVersion: 3,
+        manifestOverrides: { action: { default_title: 'Demo' } },
+        locales: ['en', 'bn', 'hi'],
+      },
+      {
+        target: 'firefox',
+        manifestVersion: 2,
+        manifestOverrides: {},
+      },
+    ]);
+  });
+
+  it('filters locales independently per browser and dedupes/normalizes config', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  browsers: {
+    chrome: { locales: ['en', 'en-US', 'en_us'] },
+    opera: { locales: ['ko', 'ja'] },
+  },
+};
+`,
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+
+    expect(config.browsers[0]).toMatchObject({ target: 'chrome', locales: ['en', 'en-US'] });
+    expect(config.browsers[1]).toMatchObject({ target: 'opera', locales: ['ko', 'ja'] });
+  });
+
+  it('rejects invalid browser locale config', async () => {
+    const badShape = createProject({
+      'addonova.config.ts': `export default { browsers: { chrome: { locales: 'en' } } };
+`,
+    });
+    const badEmpty = createProject({
+      'addonova.config.ts': `export default { browsers: { chrome: { locales: [] } } };
+`,
+    });
+    const badCode = createProject({
+      'addonova.config.ts': `export default { browsers: { chrome: { locales: ['en', 'bad locale'] } } };
+`,
+    });
+
+    await expectConfigErrorAsync(() => resolveProjectConfig({ cwd: badShape }), 'ADDONOVA_CONFIG_BROWSER');
+    await expectConfigErrorAsync(() => resolveProjectConfig({ cwd: badEmpty }), 'ADDONOVA_CONFIG_BROWSER');
+    await expectConfigErrorAsync(() => resolveProjectConfig({ cwd: badCode }), 'ADDONOVA_CONFIG_BROWSER');
+  });
+
   it('normalizes custom loader extensions', async () => {
     const root = createProject({
       'addonova.config.ts': `export default {

@@ -33,13 +33,14 @@ Use the default export in `addonova.config.*`.
 | `AddonovaBrowserApiConfig` | `{ mode, package, define }` object form. |
 | `AddonovaPackConfig` | `pack` options. |
 | `AddonovaSourcesPackConfig` | Firefox sources archive options. |
-| `BrowserOverridesInput` | Per-target manifest overrides. |
+| `BrowserConfigInput` | Per-target browser config (manifest overrides plus `manifest_version`, `manifest`, `define`, `locales`). |
+| `BrowserOverridesInput` | Per-target browser config map. |
 | `ConfigOverrides` | Runtime overrides used by integrations. |
 | `EntrypointConfigInput` | Object entrypoint with `input`, filters, and type. |
 | `EntrypointsInput` | String, string array, or object map. |
 | `ManifestContext` | Context passed to a manifest function. |
 | `ManifestInput` | Static manifest or function. |
-| `ResolvedBrowser` | Normalized target, manifest version, and effective defines. |
+| `ResolvedBrowser` | Normalized target, manifest version, effective defines, and optional locale filter. |
 | `ResolvedBrowserApiConfig` | Normalized browser API settings. |
 | `ResolvedConfig` | Fully resolved configuration. |
 | `ResolvedEntrypoint` | Normalized entrypoint. |
@@ -54,6 +55,18 @@ interface ManifestContext {
   manifestVersion: 2 | 3;
   mode: 'development' | 'production';
   command: string;
+}
+```
+
+## `ResolvedBrowser`
+
+```ts
+interface ResolvedBrowser {
+  target: BrowserTarget;
+  manifestVersion: 2 | 3;
+  manifestOverrides: Readonly<Record<string, unknown>>;
+  define?: Readonly<Record<string, string>>;
+  locales?: readonly string[];
 }
 ```
 

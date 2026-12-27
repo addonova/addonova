@@ -705,7 +705,12 @@ export class DevSession {
       const publicCopy = copyPublicDirectory(
         this.config.publicDir,
         target.staging,
-        { generatedPaths: generated },
+        {
+          generatedPaths: generated,
+          ...(target.browser.locales === undefined
+            ? {}
+            : { includeLocales: target.browser.locales }),
+        },
       );
 
       for (const warning of publicCopy.warnings) {
@@ -735,6 +740,9 @@ export class DevSession {
         srcDir: this.config.srcDir ?? 'src',
         publicDir: this.config.publicDir,
         defaultLocale: getManifestDefaultLocale(resolvedManifest),
+        ...(target.browser.locales === undefined
+          ? {}
+          : { includeLocales: target.browser.locales }),
       });
 
       assets.push(...locales.files);

@@ -518,6 +518,49 @@ console.log(message);
     ).toBe(true);
   }, 30_000);
 
+  it('filters locales independently per browser', async () => {
+    const root = createProject({
+      'addonova.config.ts': `export default {
+  entrypoints: { background: 'src/background.ts' },
+  browsers: {
+    chrome: { manifest_version: 3, locales: ['en', 'bn'] },
+    firefox: { manifest_version: 2, locales: ['en', 'hi'] },
+  },
+  manifest: {
+    name: '__MSG_app_name__',
+    version: '1.0.0',
+    default_locale: 'en',
+  },
+  minify: false,
+};
+`,
+      'src/background.ts': 'export {};\n',
+      'src/_locales/en.i18n': '@app_name\nDemo\n',
+      'src/_locales/bn.i18n': '@app_name\nডেমো\n',
+      'src/_locales/hi.i18n': '@app_name\nडেমो\n',
+      'public/_locales/ko/messages.json': JSON.stringify({ app_name: { message: '데모' } }),
+    });
+
+    const config = await resolveProjectConfig({ cwd: root });
+    const reports = await buildProject(config);
+
+    expect(reports.map((r) => r.browser.target)).toEqual(['chrome', 'firefox']);
+
+    const chrome = reports.find((r) => r.browser.target === 'chrome');
+    const firefox = reports.find((r) => r.browser.target === 'firefox');
+    if (!chrome || !firefox) throw new Error('missing reports');
+
+    expect(existsSync(path.join(chrome.outdir, '_locales/en/messages.json'))).toBe(true);
+    expect(existsSync(path.join(chrome.outdir, '_locales/bn/messages.json'))).toBe(true);
+    expect(existsSync(path.join(chrome.outdir, '_locales/hi/messages.json'))).toBe(false);
+    expect(existsSync(path.join(chrome.outdir, '_locales/ko/messages.json'))).toBe(false);
+
+    expect(existsSync(path.join(firefox.outdir, '_locales/en/messages.json'))).toBe(true);
+    expect(existsSync(path.join(firefox.outdir, '_locales/hi/messages.json'))).toBe(true);
+    expect(existsSync(path.join(firefox.outdir, '_locales/bn/messages.json'))).toBe(false);
+    expect(existsSync(path.join(firefox.outdir, '_locales/ko/messages.json'))).toBe(false);
+  }, 30_000);
+
   it('warns for non-default locale problems but fails for default problems', async () => {
     const warningRoot = createProject({
       'addonova.config.ts': `export default {

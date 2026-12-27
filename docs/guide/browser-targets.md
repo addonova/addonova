@@ -67,6 +67,7 @@ export default defineConfig({
   browsers: {
     chrome: {
       manifest_version: 3,
+      locales: ['en', 'bn', 'hi'],
     },
     firefox: {
       manifest_version: 2,
@@ -76,10 +77,12 @@ export default defineConfig({
     },
     opera: {
       manifest_version: 3,
+      locales: ['en', 'ko', 'ja'],
       description: 'Opera build',
     },
     naver: {
       manifest_version: 3,
+      locales: ['en', 'ko'],
       description: 'Naver Whale build',
     },
   },
@@ -103,6 +106,11 @@ export default defineConfig({
 Nested manifest fields are deep-merged. Manifest version precedence is CLI
 `--manifest-version`, per-browser `manifest_version`, top-level
 `manifestVersion`, a manifest hint, then the target default.
+
+`locales` is a per-browser build/validation filter (not a manifest field). When
+omitted, all available locales are included. When specified, only the selected
+locales are included for that browser, and missing requested locales are
+reported as errors.
 
 ## Manifest functions
 

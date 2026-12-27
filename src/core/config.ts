@@ -109,8 +109,15 @@ export type EntrypointsInput =
   | readonly string[]
   | Readonly<Record<string, string | EntrypointConfigInput>>;
 
+export interface BrowserConfigInput extends Readonly<Record<string, unknown>> {
+  manifest_version?: ManifestVersion;
+  manifest?: Readonly<Record<string, unknown>>;
+  define?: Readonly<Record<string, string>>;
+  locales?: readonly string[];
+}
+
 export type BrowserOverridesInput = Partial<
-  Record<BrowserTarget, Readonly<Record<string, unknown>>>
+  Record<BrowserTarget, BrowserConfigInput>
 >;
 
 export interface ManifestContext {
@@ -205,6 +212,7 @@ export interface ResolvedBrowser {
   manifestVersion: ManifestVersion;
   manifestOverrides: Readonly<Record<string, unknown>>;
   define?: Readonly<Record<string, string>>;
+  locales?: readonly string[];
 }
 
 export interface ResolvedSourcesPackConfig {
@@ -1177,6 +1185,7 @@ function normalizeBrowsers(
       manifest_version: rawManifestVersion,
       manifest: nestedManifestValue,
       define: rawDefine,
+      locales: rawLocales,
       ...directOverrides
     } = rawOverride;
     const define = mergeDefines(
@@ -1186,6 +1195,11 @@ function normalizeBrowsers(
         `browsers.${target}.define`,
         configPath,
       ),
+    );
+    const locales = normalizeBrowserLocales(
+      rawLocales,
+      `browsers.${target}.locales`,
+      configPath,
     );
 
     if (rawManifestVersion !== undefined && !isManifestVersion(rawManifestVersion)) {
@@ -1249,6 +1263,7 @@ function normalizeBrowsers(
         ...nestedManifest,
       },
       ...(define === undefined ? {} : { define }),
+      ...(locales === undefined ? {} : { locales }),
     };
   });
 }
@@ -1314,6 +1329,72 @@ function mergeDefines(
   }
 
   return Object.keys(merged).length === 0 ? undefined : merged;
+}
+
+const LOCALE_CODE_PATTERN = /^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$/;
+
+function normalizeBrowserLocales(
+  value: unknown,
+  field: string,
+  configPath: string | null,
+): readonly string[] | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!Array.isArray(value)) {
+    throw configError(
+      'ADDONOVA_CONFIG_BROWSER',
+      `Config "${field}" must be an array of locale codes.`,
+      'Use locales: ["en", "bn", "hi"] or omit locales to include all available locales.',
+      configPath,
+    );
+  }
+
+  if (value.length === 0) {
+    throw configError(
+      'ADDONOVA_CONFIG_BROWSER',
+      `Config "${field}" must include at least one locale.`,
+      'Specify one or more locale codes, or omit locales to include all available locales.',
+      configPath,
+    );
+  }
+
+  const locales: string[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of value) {
+    if (!isNonEmptyString(entry)) {
+      throw configError(
+        'ADDONOVA_CONFIG_BROWSER',
+        `Config "${field}" entries must be non-empty strings.`,
+        'Use locale codes such as "en", "en_GB", or "zh-CN".',
+        configPath,
+      );
+    }
+
+    const locale = entry.trim();
+
+    if (!LOCALE_CODE_PATTERN.test(locale)) {
+      throw configError(
+        'ADDONOVA_CONFIG_BROWSER',
+        `Config "${field}" contains an invalid locale code "${locale}".`,
+        'Use locale codes such as "en", "en_GB", or "zh-CN".',
+        configPath,
+      );
+    }
+
+    const normalized = locale.toLowerCase().replaceAll('-', '_');
+
+    if (seen.has(normalized)) {
+      continue;
+    }
+
+    seen.add(normalized);
+    locales.push(locale);
+  }
+
+  return locales;
 }
 
 function normalizeLoader(

@@ -341,6 +341,47 @@ describe('manifest locale validation', () => {
     ).toBeDefined();
   });
 
+  it('filters collected locales when includeLocales is specified', () => {
+    const root = createProject({
+      'src/_locales/en.i18n': '@app_name\nDemo\n',
+      'src/_locales/bn.i18n': '@app_name\nডেমো\n',
+      'src/_locales/hi.i18n': '@app_name\nडेमो\n',
+      'public/_locales/ko/messages.json': JSON.stringify({ app_name: { message: '데모' } }),
+    });
+
+    const collection = collectLocales({
+      root,
+      srcDir: 'src',
+      publicDir: path.join(root, 'public'),
+      defaultLocale: 'en',
+      includeLocales: ['en', 'ko'],
+    });
+
+    expect([...collection.catalogs.keys()].sort()).toEqual(['en', 'ko']);
+    expect(collection.files.map((file) => file.path)).toEqual(['_locales/en/messages.json']);
+    expect(collection.diagnostics).toEqual([]);
+  });
+
+  it('reports missing requested locales', () => {
+    const root = createProject({
+      'src/_locales/en.i18n': '@app_name\nDemo\n',
+    });
+
+    const collection = collectLocales({
+      root,
+      srcDir: 'src',
+      publicDir: path.join(root, 'public'),
+      includeLocales: ['en', 'fr'],
+    });
+
+    expect(collection.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'ADDONOVA_LOCALES_MISSING',
+        severity: 'error',
+      }),
+    ]);
+  });
+
   it('accepts manifests without localized fields', () => {
     const root = createProject({});
     const collection = collectLocales({

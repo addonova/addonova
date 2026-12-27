@@ -30,6 +30,7 @@ export default defineConfig({
     chrome: {
       manifest_version: 3,
       minimum_chrome_version: '120',
+      locales: ['en', 'bn', 'hi'],
     },
     firefox: {
       manifest_version: 2,
@@ -37,8 +38,8 @@ export default defineConfig({
         gecko: { id: 'my-extension@example.com' },
       },
     },
-    opera: { manifest_version: 3 },
-    naver: { manifest_version: 3 },
+    opera: { manifest_version: 3, locales: ['en', 'ko', 'ja'] },
+    naver: { manifest_version: 3, locales: ['en', 'ko'] },
   },
 });
 ```
@@ -70,6 +71,13 @@ export default defineConfig({
 ```
 
 See [`define`](build-and-output.md#define) for value and precedence rules.
+
+`locales` is a per-browser config field (not copied into manifest overrides).
+Type: `string[]`. Default: omitted (include all available locales). When set,
+Addonova includes only those locales for that browser's output and manifest
+locale validation. Filtering is independent per browser, invalid/empty values are
+rejected during config resolution, and missing requested locales produce
+`ADDONOVA_LOCALES_MISSING`.
 
 ## `manifestVersion`
 

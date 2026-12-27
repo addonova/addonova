@@ -143,7 +143,11 @@ async function runFinalizeStage(
 ): Promise<ProjectBuildResult> {
   const { browser, outdir, result } = bundle;
   const publicCopy = result.success
-    ? copyPublicDirectory(config.publicDir, outdir)
+    ? copyPublicDirectory(config.publicDir, outdir, {
+        ...(browser.locales === undefined
+          ? {}
+          : { includeLocales: browser.locales }),
+      })
     : { copied: [], warnings: [] };
   const resolvedManifest = result.success
     ? resolveManifestObject(config.manifest, browser, {
@@ -159,6 +163,9 @@ async function runFinalizeStage(
           srcDir: config.srcDir ?? 'src',
           publicDir: config.publicDir,
           defaultLocale: getManifestDefaultLocale(resolvedManifest),
+          ...(browser.locales === undefined
+            ? {}
+            : { includeLocales: browser.locales }),
         })
       : null;
   const assets: GeneratedAsset[] = [];
@@ -414,6 +421,11 @@ export function writeGeneratedAssets(
   return written;
 }
 
+export interface PublicCopyOptions {
+  generatedPaths?: ReadonlySet<string>;
+  includeLocales?: readonly string[];
+}
+
 export interface PublicCopyResult {
   copied: readonly string[];
   warnings: readonly Diagnostic[];
@@ -434,6 +446,7 @@ export function copyPublicDirectory(
 
   const copied: string[] = [];
   const warnings: Diagnostic[] = [];
+  const includeLocales = normalizePublicLocaleFilter(options.includeLocales);
 
   walk('');
 
@@ -461,6 +474,10 @@ export function copyPublicDirectory(
       }
 
       if (entry.isDirectory()) {
+        if (shouldSkipPublicLocaleDirectory(pathKey, includeLocales)) {
+          continue;
+        }
+
         mkdirSync(targetPath, { recursive: true });
         walk(relativePath);
         continue;
@@ -492,4 +509,41 @@ export function copyPublicDirectory(
       copied.push(pathKey);
     }
   }
+}
+
+function normalizePublicLocaleFilter(
+  locales: readonly string[] | undefined,
+): ReadonlySet<string> | undefined {
+  if (locales === undefined) {
+    return undefined;
+  }
+
+  return new Set(
+    locales
+      .map((locale) => locale.toLowerCase().replaceAll('-', '_'))
+      .filter((locale) => locale !== ''),
+  );
+}
+
+function shouldSkipPublicLocaleDirectory(
+  relativePath: string,
+  includeLocales: ReadonlySet<string> | undefined,
+): boolean {
+  if (includeLocales === undefined) {
+    return false;
+  }
+
+  const parts = relativePath.split('/');
+
+  if (parts.length !== 2 || parts[0] !== '_locales') {
+    return false;
+  }
+
+  const locale = parts[1];
+
+  if (locale === undefined) {
+    return false;
+  }
+
+  return !includeLocales.has(locale.toLowerCase().replaceAll('-', '_'));
 }
