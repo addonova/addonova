@@ -53,7 +53,7 @@ addonova doctor --config ./configs/ci.ts
       "id": "node",
       "label": "Node.js",
       "status": "ok",
-      "message": "Node.js 20.11.0 satisfies >=20"
+      "message": "Node.js 20.19.0 satisfies >=20.19.0"
     }
   ],
   "summary": { "passed": 1, "warnings": 0, "failures": 0, "skipped": 0 }

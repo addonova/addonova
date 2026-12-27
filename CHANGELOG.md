@@ -5,6 +5,21 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-12-27
+
+### Added
+
+- Added per-browser `locales` configuration to filter `_locales` sources and
+  `public/_locales` directories for each target, with locale code validation and
+  diagnostics for requested locales that are missing from locale sources.
+
+### Changed
+
+- Updated dependencies: `chokidar` to `^6.0.1`, `guchho` to `^1.1.1`,
+  `@types/node` to `^26.6.12`, and `typescript` to `^7.1.2`. The optional
+  `@addonova/browser` peer dependency now accepts `^0.4.0`.
+- The minimum supported Node.js version is now `20.19.0`.
+
 ### Fixed
 
 - Chromium dev launcher now falls back to `--load-extension` when CDP extension loading fails (for example when a Chromium-based browser closes the debug pipe), instead of failing the launch.

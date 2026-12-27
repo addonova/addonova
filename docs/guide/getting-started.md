@@ -7,7 +7,7 @@ description: Install Addonova, scaffold a project, and run a first build.
 
 ## Requirements
 
-- Node.js 20 or newer.
+- Node.js 20.19.0 or newer.
 - Chrome, Chromium, Edge, Firefox, Opera, or Naver Whale for `addonova dev`.
 
 ## Install

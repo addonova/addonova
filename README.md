@@ -33,9 +33,9 @@ npm install --save-dev addonova
 
 Requirements:
 
-- Node.js 20 or newer.
+- Node.js 20.19.0 or newer.
 
-Addonova depends on the published `guchho@1.1.0` bundler and its native binary.
+Addonova depends on the published `guchho@1.1.1` bundler and its native binary.
 Some npm versions ask for approval before running Guchho's install script.
 
 ## Project setup

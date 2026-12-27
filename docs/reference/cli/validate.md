@@ -47,3 +47,4 @@ addonova validate --manifest-version 2
 | `ADDONOVA_MANIFEST_REFERENCE_MISSING` | A referenced file is missing. |
 | `ADDONOVA_MANIFEST_LOCALES_MISSING` | Locales exist but `default_locale` is missing. |
 | `ADDONOVA_LOCALES_DUPLICATE` | A locale is defined twice. |
+| `ADDONOVA_LOCALES_MISSING` | A locale requested by `browsers.<target>.locales` is missing. |

@@ -24,7 +24,7 @@ const baseInput = {
 describe('guchho adapter', () => {
   it('reports the installed Guchho version', () => {
     expect(guchhoAdapter.name).toBe('guchho');
-    expect(guchhoAdapter.version).toBe('1.1.0');
+    expect(guchhoAdapter.version).toBe('1.1.1');
   });
 
   it('maps Addonova build options to Guchho defaults', () => {

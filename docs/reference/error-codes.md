@@ -26,7 +26,7 @@ optional suggestion.
 | `ADDONOVA_CONFIG_NOT_FOUND` | Explicit configuration file does not exist. |
 | `ADDONOVA_CONFIG_LOAD_FAILED` | Configuration threw during loading. |
 | `ADDONOVA_CONFIG_INVALID` | Configuration shape is invalid. |
-| `ADDONOVA_CONFIG_BROWSER` | Invalid browser target. |
+| `ADDONOVA_CONFIG_BROWSER` | Invalid browser target or per-browser config, including `locales`. |
 | `ADDONOVA_CONFIG_BROWSER_API` | Invalid browser API configuration. |
 | `ADDONOVA_CONFIG_DEFINE` | Invalid build-time define configuration. |
 | `ADDONOVA_CONFIG_LOADER` | Invalid custom loader configuration. |
@@ -82,6 +82,7 @@ optional suggestion.
 | --- | --- |
 | `ADDONOVA_LOCALES_INVALID` | Locale source is invalid. |
 | `ADDONOVA_LOCALES_DUPLICATE` | Locale is defined by both source layouts. |
+| `ADDONOVA_LOCALES_MISSING` | A locale requested by `browsers.<target>.locales` was not found in `_locales` sources. |
 | `ADDONOVA_MANIFEST_DEFAULT_LOCALE` | Missing or invalid `default_locale`. |
 | `ADDONOVA_MANIFEST_LOCALES_MISSING` | Locales exist but `default_locale` is missing. |
 | `ADDONOVA_MANIFEST_LOCALE_MESSAGE_MISSING` | `__MSG_` key is missing. |

@@ -12,7 +12,7 @@ for Chrome, Chromium, Edge, Firefox, Opera, and Naver Whale from one project.
 
 ### Which Node.js version is required?
 
-Node.js `>=20`.
+Node.js `>=20.19.0`.
 
 ### Which browsers are supported?
 

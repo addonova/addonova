@@ -9,7 +9,7 @@ description: Supported Node.js, operating systems, browsers, and manifest versio
 
 | Requirement | Value |
 | --- | --- |
-| Minimum | Node.js 20 |
+| Minimum | Node.js 20.19.0 |
 | Module type | ESM package |
 
 ## Operating systems

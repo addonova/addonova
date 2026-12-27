@@ -52,7 +52,7 @@ description: Known constraints, non-goals, and backend boundaries.
 ## Backend
 
 - The plugin API is intentionally small and not Rollup-compatible.
-- Guchho 1.1.0 supports `Plugin.transform` and `PluginContext.resolve`, but
+- Guchho 1.1.1 supports `Plugin.transform` and `PluginContext.resolve`, but
   `emitFile` remains asset-only and rebuilds are still request-driven.
 - Addonova works around the rebuild limitation and does not expose unsupported
   hooks.
