@@ -5,6 +5,25 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-30
+
+### Added
+
+- Added `addonova audit` for AST-based static security and quality analysis of
+  extension sources, with built-in rule packs for security, browser extension,
+  reliability, quality, and performance, plus `addonova.config.*` `audit`
+  configuration (`extends`, `rules`, `overrides`, `ignorePatterns`, `failOn`,
+  `maxWarnings`, `cache`), inline suppressions, safe fixes, `--changed`, and
+  `stylish`, `json`, `compact`, and `sarif` reporters.
+
+### Changed
+
+- Moved `typescript` from devDependencies to dependencies so the AST-based
+  audit works after installation.
+- Updated the optional `@addonova/browser` peer dependency to `^0.4.1`.
+- `addonova audit` returns exit code `2` for audit/options configuration or
+  execution errors (see `docs/reference/exit-codes.md`).
+
 ## [1.2.5] - 2026-12-27
 
 ### Added

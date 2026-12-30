@@ -7,6 +7,7 @@ description: Changes by Addonova version.
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [1.3.0](v1.3.0.md) | 2026-12-30 | `addonova audit` static analysis, TypeScript runtime dependency, `@addonova/browser ^0.4.1`. |
 | [1.2.5](v1.2.5.md) | 2026-12-27 | Per-browser locale filtering, dependency updates, Node.js 20.19.0 minimum. |
 | [1.2.4](v1.2.4.md) | 2026-12-06 | Windows Naver Whale detection fix. |
 | [1.2.1](v1.2.1.md) | 2026-12-03 | Init git DEP0190 fix, Windows Opera detection fix. |

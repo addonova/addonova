@@ -9,13 +9,14 @@ These docs describe the current Addonova release.
 
 | Docs version | Addonova | Status |
 | --- | --- | --- |
-| Current | 1.2.5 | Supported |
-| Previous | 1.2.4 | Supported |
+| Current | 1.3.0 | Supported |
+| Previous | 1.2.5 | Supported |
 
 ## Compatibility
 
 | Addonova | `@addonova/browser` | Node.js |
 | --- | --- | --- |
+| 1.3.0 | `^0.4.1` | `>=20.19.0` |
 | 1.2.5 | `^0.4.0` | `>=20.19.0` |
 | 1.2.4 | `^0.3.1` | `>=20.12` |
 | 1.2.0–1.2.3 | `^0.3.0` | `>=20.12` |
