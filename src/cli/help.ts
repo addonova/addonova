@@ -15,6 +15,7 @@ Commands:
   pack        Package a built extension
   zip         Package a built extension as a zip archive
   analyze     Report bundle inputs, outputs, and dependencies
+  audit       Analyze source code for security and quality findings
 
 Options:
   --browser <target>         Browser target: chrome, chromium, edge, firefox, opera, naver, or all
@@ -30,7 +31,8 @@ Options:
   --include <glob>           Include matching files when packing (repeatable)
   --exclude <glob>           Exclude matching files when packing (repeatable)
   --sources                  Also pack a source archive for Firefox
-  --json                     Print the report as JSON (analyze, doctor)
+  --json                     Print the report as JSON (analyze, doctor, audit)
+  --format <format>          Audit output: stylish, json, compact, or sarif
   --verbose                  Show additional error details
   --debug                    Emit structured dev diagnostics to stderr
   --no-color                 Disable colored output
@@ -42,6 +44,21 @@ Init options:
   --pm <manager>             Package manager: npm, pnpm, yarn, or bun
   --git, --no-git            Initialize a git repository (default: on)
   --force                    Scaffold into a non-empty directory
+
+Audit options:
+  --security                 Run security rules only
+  --quality                  Run quality rules only
+  --performance              Run performance rules only
+  --browser-extension        Run browser extension rules only
+  --rule <id>                Enable only the named rule (repeatable)
+  --severity <level>         Minimum severity: error, warning, or info
+  --format <format>          stylish, json, compact, or sarif
+  --fix                      Apply safe automatic fixes
+  --fix-dry-run              Preview safe fixes without writing files
+  --no-cache                 Disable the audit result cache
+  --changed                  Audit only changed files from git
+  --max-warnings <n>         Fail when warnings exceed n
+  --show-suppressions        Include suppressed findings in the report
 `;
 
 export function renderHelp(): string {

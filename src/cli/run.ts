@@ -31,7 +31,7 @@ export async function runCli(
     options = parseArgs(argv);
   } catch (error) {
     printError(error, io, false);
-    return 1;
+    return argv.includes('audit') ? 2 : 1;
   }
 
   if (options.version) {
@@ -51,10 +51,17 @@ export async function runCli(
     color: style.enabled,
   };
   const started = Date.now();
+  const quietJson =
+    options.command === 'audit' &&
+    (options.json === true ||
+      options.format === 'json' ||
+      options.format === 'sarif');
 
-  io.stdout.write(
-    `\n${style.gray('Addonova')} ${style.bold(style.gray(ADDONOVA_VERSION))}\n`,
-  );
+  if (!quietJson) {
+    io.stdout.write(
+      `\n${style.gray('Addonova')} ${style.bold(style.gray(ADDONOVA_VERSION))}\n`,
+    );
+  }
 
   try {
     const overrides: ConfigOverrides = {};
@@ -112,30 +119,33 @@ export async function runCli(
           });
 
     if (exitCode === 0) {
-      if (options.command !== 'dev') {
+      if (options.command !== 'dev' && !quietJson) {
         commandIo.stdout.write(
           `${style.green(SYMBOLS.success)} Finished in ${formatDuration(
             Date.now() - started,
           )}\n`,
         );
       }
-    } else {
+    } else if (!quietJson) {
+      const isAuditFindings = options.command === 'audit' && exitCode === 1;
+      commandIo.stderr.write(
+        `${style.red(SYMBOLS.error)} ${
+          isAuditFindings ? 'Audit found issues' : 'Command failed'
+        } after ${formatDuration(Date.now() - started)}\n`,
+      );
+    }
+
+    return exitCode;
+  } catch (error) {
+    if (!quietJson) {
       commandIo.stderr.write(
         `${style.red(SYMBOLS.error)} Command failed after ${formatDuration(
           Date.now() - started,
         )}\n`,
       );
     }
-
-    return exitCode;
-  } catch (error) {
-    commandIo.stderr.write(
-      `${style.red(SYMBOLS.error)} Command failed after ${formatDuration(
-        Date.now() - started,
-      )}\n`,
-    );
     printError(error, commandIo, options.verbose, style);
-    return 1;
+    return options.command === 'audit' ? 2 : 1;
   }
 }
 

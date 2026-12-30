@@ -19,6 +19,7 @@ spelled; the [Guide](../guide/README.md) is where the reasoning lives.
 ## Tables
 
 - [Error codes](error-codes.md) - stable `ADDONOVA_*` diagnostics.
+- [Audit rules](audit-rules.md) - built-in audit rule IDs and behavior.
 - [Environment variables](environment-variables.md) - dotenv, defines, and modes.
 - [Exit codes](exit-codes.md) - what a run returns to the shell.
 - [Manifest fields](manifest-fields.md) - generated, converted, and validated fields.

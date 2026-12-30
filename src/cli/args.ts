@@ -29,6 +29,7 @@ export const COMMANDS = [
   'zip',
   'analyze',
   'doctor',
+  'audit',
 ] as const;
 
 export type CommandName = (typeof COMMANDS)[number];
@@ -57,6 +58,20 @@ export interface CliOptions {
   noColor: boolean;
   help: boolean;
   version: boolean;
+  security?: boolean;
+  quality?: boolean;
+  performance?: boolean;
+  browserExtension?: boolean;
+  rules?: string[];
+  severity?: 'error' | 'warning' | 'info';
+  format?: 'stylish' | 'json' | 'compact' | 'sarif';
+  fix?: boolean;
+  fixDryRun?: boolean;
+  noCache?: boolean;
+  changed?: boolean;
+  maxWarnings?: number;
+  showSuppressions?: boolean;
+  auditPath?: string;
 }
 
 export function parseArgs(argv: readonly string[]): CliOptions {
@@ -356,6 +371,99 @@ function parseLongOption(
       options.json = parseBooleanValue(name, inlineValue, true);
       return index + 1;
 
+    case 'security':
+      options.security = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'quality':
+      options.quality = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'performance':
+      options.performance = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'browser-extension':
+      options.browserExtension = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'rule': {
+      const parsed = readValue(name, inlineValue, argv, index);
+      options.rules = options.rules ?? [];
+      options.rules.push(parsed.value);
+      return parsed.nextIndex;
+    }
+
+    case 'severity': {
+      const parsed = readValue(name, inlineValue, argv, index);
+      if (
+        parsed.value !== 'error' &&
+        parsed.value !== 'warning' &&
+        parsed.value !== 'info'
+      ) {
+        throw cliError(
+          'ADDONOVA_CLI_INVALID_VALUE',
+          `Invalid audit severity "${parsed.value}".`,
+          'Use --severity error, --severity warning, or --severity info.',
+        );
+      }
+      options.severity = parsed.value;
+      return parsed.nextIndex;
+    }
+
+    case 'format': {
+      const parsed = readValue(name, inlineValue, argv, index);
+      if (
+        parsed.value !== 'stylish' &&
+        parsed.value !== 'json' &&
+        parsed.value !== 'compact' &&
+        parsed.value !== 'sarif'
+      ) {
+        throw cliError(
+          'ADDONOVA_CLI_INVALID_VALUE',
+          `Invalid output format "${parsed.value}".`,
+          'Use --format stylish, --format json, --format compact, or --format sarif.',
+        );
+      }
+      options.format = parsed.value;
+      return parsed.nextIndex;
+    }
+
+    case 'fix':
+      options.fix = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'fix-dry-run':
+      options.fixDryRun = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'no-cache':
+      rejectInlineValue(name, inlineValue);
+      options.noCache = true;
+      return index + 1;
+
+    case 'changed':
+      options.changed = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
+    case 'max-warnings': {
+      const parsed = readValue(name, inlineValue, argv, index);
+      const count = Number(parsed.value);
+      if (!Number.isInteger(count) || count < 0) {
+        throw cliError(
+          'ADDONOVA_CLI_INVALID_VALUE',
+          `Invalid --max-warnings value "${parsed.value}".`,
+          'Pass a non-negative integer such as --max-warnings 0.',
+        );
+      }
+      options.maxWarnings = count;
+      return parsed.nextIndex;
+    }
+
+    case 'show-suppressions':
+      options.showSuppressions = parseBooleanValue(name, inlineValue, true);
+      return index + 1;
+
     default:
       throw cliError(
         'ADDONOVA_CLI_UNKNOWN_OPTION',
@@ -441,12 +549,19 @@ function assignPositional(options: CliOptions, value: string): void {
     return;
   }
 
+  if (options.command === 'audit' && options.auditPath === undefined && !isCommandName(value)) {
+    options.auditPath = value;
+    return;
+  }
+
   throw cliError(
     'ADDONOVA_CLI_UNEXPECTED_ARGUMENT',
     `Unexpected argument "${value}".`,
     options.command === 'init'
       ? 'Pass at most one directory after "init".'
-      : 'Pass exactly one command.',
+      : options.command === 'audit'
+        ? 'Pass at most one path after "audit".'
+        : 'Pass exactly one command.',
   );
 }
 

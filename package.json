@@ -55,10 +55,11 @@
   "dependencies": {
     "chokidar": "^6.0.1",
     "guchho": "^1.1.1",
-    "jiti": "^2.7.0"
+    "jiti": "^2.7.0",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
-    "@addonova/browser": "^0.4.0"
+    "@addonova/browser": "^0.4.1"
   },
   "peerDependenciesMeta": {
     "@addonova/browser": {
@@ -76,7 +77,6 @@
   "devDependencies": {
     "@guchho/test": "^0.0.2",
     "@types/node": "^26.6.12",
-    "remove-item": "^1.0.3",
-    "typescript": "^7.1.2"
+    "remove-item": "^1.0.3"
   }
 }

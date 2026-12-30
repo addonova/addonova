@@ -6,6 +6,8 @@ import {
   getBrowserTargetInfo,
   supportsManifestVersion,
 } from '../browser/targets.ts';
+import { validateAuditConfig } from '../audit/config/schema.ts';
+import type { AddonovaAuditConfig } from '../audit/config/schema.ts';
 import {
   mergeWebExtConfig,
   normalizeWebExtConfig,
@@ -196,6 +198,7 @@ export interface AddonovaUserConfig {
   modules?: readonly AddonovaModuleInput[];
   hooks?: AddonovaHooks;
   pack?: AddonovaPackConfig;
+  audit?: AddonovaAuditConfig;
 }
 
 export interface ResolvedEntrypoint {
@@ -259,6 +262,7 @@ export interface ResolvedConfig {
   alias?: Readonly<Record<string, string>>;
   hookRegistrations?: readonly HookRegistration[];
   pack: ResolvedPackConfig;
+  audit?: AddonovaAuditConfig;
 }
 
 export interface ConfigOverrides {
@@ -628,6 +632,9 @@ export function normalizeConfig(
       ),
     ),
     pack: normalizePack(userConfig.pack, root, configPath),
+    ...(userConfig.audit === undefined
+      ? {}
+      : { audit: validateAuditConfig(userConfig.audit) }),
   };
 }
 
@@ -638,6 +645,8 @@ function hookRegistrationsField(
 }
 
 function validateConfigValues(config: AddonovaUserConfig, configPath: string | null): void {
+  validateAuditConfig(config.audit);
+
   if (config.outdir !== undefined && !isNonEmptyString(config.outdir)) {
     throw configError(
       'ADDONOVA_CONFIG_INVALID',

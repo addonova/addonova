@@ -173,6 +173,17 @@ export type {
   PackSourcesResult,
   PackTargetResult,
 } from './core/pack.ts';
+export { runAudit, createDefaultRegistry } from './audit/index.ts';
+export type {
+  AddonovaAuditConfig,
+  AuditCategory,
+  AuditDiagnostic,
+  AuditReport,
+  AuditRule,
+  AuditRuleMeta,
+  AuditRunOptions,
+  AuditSeverity,
+} from './audit/index.ts';
 export { analyzeProject, extractDependencies } from './core/analyze.ts';
 export type {
   AnalyzeProjectOptions,

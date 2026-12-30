@@ -24,4 +24,5 @@ Then the build pages:
 - [Production builds](production-builds.md)
 - [Hooks and modules](hooks-and-modules.md)
 - [Runtime and browser API](runtime-and-browser-api.md)
+- [Audit guide](audit.md)
 - [Limitations](limitations.md)

@@ -450,6 +450,7 @@ function readDefineOptions(input: string): EntrypointManifestOptions | null {
     let value: unknown;
 
     try {
+      // addonova-audit-disable-next-line no-new-function -- Trusted local config literal parser.
       value = new Function(`"use strict"; return (${literal});`)();
     } catch {
       continue;
@@ -687,6 +688,7 @@ function parseStringList(value: string): string[] {
 
   if (trimmed.startsWith('[')) {
     try {
+      // addonova-audit-disable-next-line no-new-function -- Trusted local config literal parser.
       const parsed: unknown = new Function(`"use strict"; return (${trimmed});`)();
 
       if (

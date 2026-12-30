@@ -1,6 +1,7 @@
 import type { CommandName } from '../args.ts';
 import type { CommandHandler } from '../command.ts';
 import { analyzeCommand } from './analyze.ts';
+import { auditCommand } from './audit.ts';
 import { buildCommand } from './build.ts';
 import { cleanCommand } from './clean.ts';
 import { devCommand } from './dev.ts';
@@ -24,6 +25,7 @@ export const commandHandlers: Readonly<
   zip: zipCommand,
   analyze: analyzeCommand,
   doctor: doctorCommand,
+  audit: auditCommand,
 };
 
 export { initCommand } from './init.ts';

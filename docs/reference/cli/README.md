@@ -18,6 +18,7 @@ Commands:
   info        Show environment and configuration details
   doctor      Diagnose the local build environment
   validate    Validate configuration, manifests, and locales
+  audit       Audit source for security and quality issues
   pack        Package a built extension
   zip         Package a built extension as a zip archive
   analyze     Report bundle inputs, outputs, and dependencies
@@ -34,6 +35,7 @@ Commands:
 | `info` | [info](info.md) |
 | `doctor` | [doctor](doctor.md) |
 | `validate` | [validate](validate.md) |
+| `audit` | [audit](audit.md) |
 | `pack` | [pack](pack.md) |
 | `zip` | [zip](zip.md) |
 | `analyze` | [analyze](analyze.md) |
