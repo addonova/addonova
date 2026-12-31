@@ -253,4 +253,69 @@ describe('audit reliability/quality/performance rules', () => {
       expect(timerWarnings(result)).toEqual([]);
     }
   });
+
+  const listenerWarnings = (result: ReturnType<typeof runAudit>) =>
+    result.report.diagnostics.filter((d) => d.ruleId === 'no-missing-listener-cleanup');
+
+  it('does not report persistent MV3 background extension listener subscriptions', () => {
+    const sources = [
+      `chrome.runtime.onInstalled.addListener(() => {});
+chrome.tabs.onRemoved.addListener(() => {});
+runtime.onMessage.addListener(() => { return true; });`,
+      `import { runtime, tabs } from '@addonova/browser';
+export default defineBackground(() => {
+  runtime.onMessage.addListener((msg) => { console.log(msg); });
+  tabs.onRemoved.addListener((id) => { console.log(id); });
+  registerSync();
+});
+function registerSync() {
+  runtime.onInstalled.addListener(() => {});
+}`,
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/entrypoints/background.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(listenerWarnings(result)).toEqual([]);
+    }
+  });
+
+  it('reports dynamic addListener registrations without cleanup', () => {
+    const sources = [
+      ['src/entrypoints/background.ts', `function setup() {
+  for (const event of events) { event.addListener(handler); }
+}`],
+      ['src/popup.js', `function setup() { chrome.runtime.onMessage.addListener(handler); }`],
+      ['src/content.js', `const init = () => { browser.tabs.onUpdated.addListener(handler); };`],
+      ['src/options.js', `chrome.runtime.onMessage.addListener(handler);`],
+    ];
+    for (const [file, source] of sources) {
+      const result = auditSource(file ?? 'src/a.js', source ?? '', { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(listenerWarnings(result).length).toBe(1);
+      expect(listenerWarnings(result)[0]).toMatchObject({
+        ruleId: 'no-missing-listener-cleanup',
+        severity: 'warning',
+        confidence: 'low',
+        line: 1,
+        column: 1,
+      });
+    }
+  });
+
+  it('still reports DOM addEventListener without cleanup', () => {
+    const result = auditSource('src/popup.js', `window.addEventListener('message', handler);`, { categories: ['reliability'] });
+    expect(listenerWarnings(result).length).toBe(1);
+  });
+
+  it('does not report when matching listener removal exists', () => {
+    const sources = [
+      `window.addEventListener('message', handler);\nwindow.removeEventListener('message', handler);`,
+      `chrome.runtime.onMessage.addListener(handler);\nchrome.runtime.onMessage.removeListener(handler);`,
+      `function setup(){ window.addEventListener('x', h); }\nfunction teardown(){ window.removeEventListener('x', h); }`,
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/a.js', source, { categories: ['reliability'] });
+      expect(listenerWarnings(result)).toEqual([]);
+    }
+  });
 });

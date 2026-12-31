@@ -170,6 +170,16 @@ export const noDuplicateDeclarationRule: AuditRule = {
   },
 };
 
+function isLoopKind(kind: number): boolean {
+  return (
+    kind === SyntaxKind.ForStatement ||
+    kind === SyntaxKind.ForInStatement ||
+    kind === SyntaxKind.ForOfStatement ||
+    kind === SyntaxKind.WhileStatement ||
+    kind === SyntaxKind.DoStatement
+  );
+}
+
 export const noMissingListenerCleanupRule: AuditRule = {
   meta: {
     id: 'no-missing-listener-cleanup',
@@ -180,15 +190,40 @@ export const noMissingListenerCleanupRule: AuditRule = {
     recommendation: 'Store the handler reference and remove it on cleanup/unload.',
   },
   check(context) {
-    let adds = 0; let removes = 0;
-    walkAst(context.file.sourceFile as unknown as Node, (node) => {
-      const call = getCallInfo(node);
-      const name = call?.calleeName;
-      if (name === 'addEventListener' || name === 'addListener') adds += 1;
+    const rel = context.file.relativePath.replace(/\\/g, '/');
+    const isPersistentContext = /(^|\/)(background|service[-_]?worker|sw|offscreen)(\.[^/]+)?(\/[^/]+)?\.[cm]?[jt]sx?$/.test(rel);
+
+    let adds = 0;
+    let removes = 0;
+    let leakProneAdds = 0;
+
+    const visit = (node: Node, inLoop: boolean): void => {
+      const name = getCallInfo(node)?.calleeName;
+      if (name === 'addEventListener' || name === 'addListener') {
+        adds += 1;
+        if (name === 'addEventListener' || !isPersistentContext || inLoop) {
+          leakProneAdds += 1;
+        }
+      }
       if (name === 'removeEventListener' || name === 'removeListener') removes += 1;
-    });
-    if (adds > 0 && removes === 0) {
-      context.report({ message: 'Listener added but no listener removal found in this file.', line: 1, column: 1, confidence: 'low', recommendation: 'Remove listeners during cleanup to avoid leaks/duplicate handling.' });
+
+      const nextLoop = inLoop || isLoopKind(node.kind);
+      node.forEachChild((child) => {
+        visit(child, nextLoop);
+        return undefined;
+      });
+    };
+
+    visit(context.file.sourceFile as unknown as Node, false);
+
+    if (adds > 0 && removes === 0 && leakProneAdds > 0) {
+      context.report({
+        message: 'Listener added but no listener removal found in this file.',
+        line: 1,
+        column: 1,
+        confidence: 'low',
+        recommendation: 'Remove listeners during cleanup to avoid leaks/duplicate handling.',
+      });
     }
   },
 };
