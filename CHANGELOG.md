@@ -5,6 +5,16 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-31
+
+### Fixed
+
+- `no-missing-listener-cleanup` no longer reports top-level `addListener`
+  subscriptions in persistent extension contexts (such as background/service
+  worker entrypoints) when no matching removal is found. DOM
+  `addEventListener` usage and dynamic/looped `addListener` registrations
+  without cleanup are still reported.
+
 ## [1.3.1] - 2026-12-30
 
 ### Fixed
