@@ -303,11 +303,49 @@ export const noMissingTimerCleanupRule: AuditRule = {
       return GLOBAL_TIMER_CALLEES.get(path);
     };
 
+    const promiseDelayTimers = new Set<Node>();
+    walkAst(root, (node) => {
+      if (node.kind !== SyntaxKind.NewExpression) return;
+      const promiseCall = getCallInfo(node);
+      if (promiseCall?.calleeName !== 'Promise') return;
+      const executor = unwrapExpression(promiseCall.arguments[0]);
+      if (executor?.kind !== SyntaxKind.ArrowFunction && executor?.kind !== SyntaxKind.FunctionExpression) return;
+      const parameters = (executor as Node & { parameters?: readonly Node[] }).parameters ?? [];
+      const resolveNames = new Set<string>();
+      for (const parameter of parameters) {
+        const name = getIdentifierName((parameter as Node & { name?: Node }).name);
+        if (name !== undefined) resolveNames.add(name);
+      }
+      if (resolveNames.size === 0) return;
+
+      walkAst(executor, (child) => {
+        if (child.kind !== SyntaxKind.CallExpression) return;
+        const call = getCallInfo(child);
+        if (call === undefined || call.calleeName !== 'setTimeout') return;
+        if (kindOfCallee(call.calleePath) !== 'schedule') return;
+        const first = unwrapExpression(call.arguments[0]);
+        if (first === undefined) return;
+        const direct = getIdentifierName(first);
+        if (direct !== undefined && resolveNames.has(direct)) {
+          promiseDelayTimers.add(child);
+          return;
+        }
+        if (first.kind === SyntaxKind.ArrowFunction || first.kind === SyntaxKind.FunctionExpression) {
+          let callsResolve = false;
+          walkAst(first, (inner) => {
+            const innerName = getCallInfo(inner)?.calleeName;
+            if (innerName !== undefined && resolveNames.has(innerName)) callsResolve = true;
+          });
+          if (callsResolve) promiseDelayTimers.add(child);
+        }
+      });
+    });
+
     let timers = 0; let clears = 0;
     walkAst(root, (node) => {
       if (node.kind !== SyntaxKind.CallExpression) return;
       const kind = kindOfCallee(getCallInfo(node)?.calleePath);
-      if (kind === 'schedule') timers += 1;
+      if (kind === 'schedule' && !promiseDelayTimers.has(node)) timers += 1;
       else if (kind === 'clear') clears += 1;
     });
     if (timers > 0 && clears === 0) {

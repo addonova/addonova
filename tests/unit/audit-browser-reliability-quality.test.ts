@@ -240,6 +240,33 @@ describe('audit reliability/quality/performance rules', () => {
     }
   });
 
+  it('does not report one-shot Promise delay timers without cleanup', () => {
+    const sources = [
+      'await new Promise((resolve) => setTimeout(resolve, 50));',
+      'function sleep(ms) { return new Promise((done) => setTimeout(done, ms)); }',
+      'await new Promise((resolve) => setTimeout(() => resolve(), 50));',
+      'await new Promise((resolve) => window.setTimeout(resolve, 50));',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/entrypoints/background.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result)).toEqual([]);
+    }
+  });
+
+  it('still reports genuine timers alongside Promise delays', () => {
+    const sources = [
+      'await new Promise((resolve) => setTimeout(resolve, 50));\nsetInterval(() => tick(), 1000);',
+      'await new Promise((resolve) => setTimeout(resolve, 50));\nconst id = setTimeout(tick, 1000);',
+      'function sleep(ms) { return new Promise((resolve) => setInterval(resolve, ms)); }',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/entrypoints/background.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result).length).toBe(1);
+    }
+  });
+
   it('does not report unrelated timer references, methods, strings, or non-timer APIs', () => {
     const sources = [
       'chrome.alarms.create("sync", { periodInMinutes: 5 });\nrequestAnimationFrame(step);',

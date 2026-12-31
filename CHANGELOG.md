@@ -5,6 +5,16 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-31
+
+### Fixed
+
+- `no-missing-timer-cleanup` no longer reports one-shot Promise delay timers
+  such as `new Promise((resolve) => setTimeout(resolve, ms))` (including
+  arrow/function wrappers like `() => resolve()` and global aliases like
+  `window.setTimeout`) as missing cleanup. `setInterval` and other timers
+  in the file are still reported.
+
 ## [1.3.2] - 2026-12-31
 
 ### Fixed
