@@ -181,4 +181,76 @@ describe('audit security rules', () => {
     expect(ruleIds(report)).not.toContain('no-insecure-http');
     expect(ruleIds(report)).not.toContain('no-unsafe-postmessage');
   });
+
+  it('allows standard SVG/XML namespace URIs in DOM and namespace constant usage', () => {
+    const report = auditSource(
+      'src/svg.ts',
+      [
+        'const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");',
+        'const div = document.createElementNS("http://www.w3.org/1999/xhtml", "div");',
+        'svg.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:xlink", "http://www.w3.org/1999/xlink");',
+        'svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");',
+        'svg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");',
+        'const SVG_NS = "http://www.w3.org/2000/svg";',
+        'const XLINK_NS = `http://www.w3.org/1999/xlink`;',
+        'document.createElementNS(SVG_NS, "svg");',
+      ].join('\n'),
+    ).report;
+    const httpDiagnostics = report.diagnostics.filter(
+      (diagnostic) => diagnostic.ruleId === 'no-insecure-http',
+    );
+    expect(httpDiagnostics).toEqual([]);
+  });
+
+  it('allows SVG namespace declarations in JSX attributes', () => {
+    const report = auditSource(
+      'src/icon.tsx',
+      [
+        'const icon = (',
+        '  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">',
+        '    <a xlinkHref="https://example.com"><rect width="10" height="10" /></a>',
+        '  </svg>',
+        ');',
+      ].join('\n'),
+    ).report;
+    expect(ruleIds(report)).not.toContain('parse-error');
+    expect(ruleIds(report)).not.toContain('no-insecure-http');
+  });
+
+  it('uses context to distinguish namespace identifiers from network URLs', () => {
+    const report = auditSource(
+      'src/custom-ns.ts',
+      [
+        'document.createElementNS("http://schemas.example.com/widget", "w:widget");',
+        'fetch("http://schemas.example.com/widget");',
+      ].join('\n'),
+    ).report;
+    const httpDiagnostics = report.diagnostics.filter(
+      (diagnostic) => diagnostic.ruleId === 'no-insecure-http',
+    );
+    expect(httpDiagnostics.map((diagnostic) => diagnostic.line)).toEqual([2]);
+  });
+
+  it('still reports genuine insecure http URLs alongside allowed SVG namespaces', () => {
+    const report = auditSource(
+      'src/mixed.tsx',
+      [
+        'const SVG_NS = "http://www.w3.org/2000/svg";',
+        'const svg = document.createElementNS(SVG_NS, "svg");',
+        'const icon = <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" />;',
+        'fetch("http://api.example.com/v1/data");',
+        'const endpoint = "http://api.example.com/api";',
+        'const config = { baseUrl: "http://config.example.com" };',
+        'const img = <img src="http://cdn.example.com/pixel.png" />;',
+        'svg.setAttribute("src", "http://cdn.example.com/a.js");',
+        'const w3Resource = "http://www.w3.org/Icons/w3c_home.png";',
+      ].join('\n'),
+    ).report;
+    expect(ruleIds(report)).not.toContain('parse-error');
+    const httpDiagnostics = report.diagnostics.filter(
+      (diagnostic) => diagnostic.ruleId === 'no-insecure-http',
+    );
+    expect(httpDiagnostics.map((diagnostic) => diagnostic.line)).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(httpDiagnostics.every((diagnostic) => diagnostic.fix === undefined)).toBe(true);
+  });
 });

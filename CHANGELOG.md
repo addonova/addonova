@@ -5,6 +5,21 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-30
+
+### Fixed
+
+- `no-insecure-http` no longer flags standard SVG/XML namespace URIs (such as
+  `http://www.w3.org/2000/svg`) in `xmlns`/`xmlns:*` JSX attributes,
+  `createElementNS`/`setAttributeNS` namespace arguments, or `xmlns` attribute
+  values. Non-namespace `http://` URLs are still reported.
+- `no-missing-timer-cleanup` now detects `setTimeout`/`setInterval` and
+  `clearTimeout`/`clearInterval` calls by resolved callee path (including
+  `window.`/`globalThis.`/`self.` globals and `timers`/`node:timers` named or
+  namespace import aliases) on `CallExpression` nodes only. Imports without
+  timer calls, identifier-only references, and unrelated `*.setTimeout` or
+  `*.setInterval` method calls no longer trigger the warning.
+
 ## [1.3.0] - 2026-12-30
 
 ### Added

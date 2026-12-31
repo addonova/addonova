@@ -193,6 +193,28 @@ export const noMissingListenerCleanupRule: AuditRule = {
   },
 };
 
+const TIMER_SCHEDULE_NAMES = new Set(['setTimeout', 'setInterval']);
+const TIMER_CLEAR_NAMES = new Set(['clearTimeout', 'clearInterval']);
+const TIMER_MODULES = new Set(['timers', 'node:timers']);
+const GLOBAL_TIMER_CALLEES = new Map<string, 'schedule' | 'clear'>([
+  ['setTimeout', 'schedule'],
+  ['setInterval', 'schedule'],
+  ['window.setTimeout', 'schedule'],
+  ['window.setInterval', 'schedule'],
+  ['globalThis.setTimeout', 'schedule'],
+  ['globalThis.setInterval', 'schedule'],
+  ['self.setTimeout', 'schedule'],
+  ['self.setInterval', 'schedule'],
+  ['clearTimeout', 'clear'],
+  ['clearInterval', 'clear'],
+  ['window.clearTimeout', 'clear'],
+  ['window.clearInterval', 'clear'],
+  ['globalThis.clearTimeout', 'clear'],
+  ['globalThis.clearInterval', 'clear'],
+  ['self.clearTimeout', 'clear'],
+  ['self.clearInterval', 'clear'],
+]);
+
 export const noMissingTimerCleanupRule: AuditRule = {
   meta: {
     id: 'no-missing-timer-cleanup',
@@ -203,12 +225,55 @@ export const noMissingTimerCleanupRule: AuditRule = {
     recommendation: 'Call clearInterval/clearTimeout during cleanup.',
   },
   check(context) {
+    const root = context.file.sourceFile as unknown as Node;
+    const timerBindings = new Map<string, 'schedule' | 'clear'>();
+    const timerNamespaces = new Set<string>();
+
+    walkAst(root, (node) => {
+      if (node.kind !== SyntaxKind.ImportDeclaration) return;
+      const decl = node as Node & {
+        importClause?: Node & { namedBindings?: Node };
+        moduleSpecifier?: Node;
+      };
+      const moduleName = getIdentifierName(decl.moduleSpecifier);
+      if (moduleName === undefined || !TIMER_MODULES.has(moduleName)) return;
+
+      const named = decl.importClause?.namedBindings;
+      if (named?.kind === SyntaxKind.NamespaceImport) {
+        const local = getIdentifierName((named as Node & { name: Node }).name);
+        if (local !== undefined) timerNamespaces.add(local);
+      } else if (named?.kind === SyntaxKind.NamedImports) {
+        const elements = (named as Node & { elements: readonly Node[] }).elements;
+        for (const element of elements) {
+          const spec = element as Node & { name: Node; propertyName?: Node };
+          const imported = getIdentifierName(spec.propertyName ?? spec.name);
+          const local = getIdentifierName(spec.name);
+          if (local === undefined || imported === undefined) continue;
+          if (TIMER_SCHEDULE_NAMES.has(imported)) timerBindings.set(local, 'schedule');
+          else if (TIMER_CLEAR_NAMES.has(imported)) timerBindings.set(local, 'clear');
+        }
+      }
+    });
+
+    const kindOfCallee = (path: string | undefined): 'schedule' | 'clear' | undefined => {
+      if (path === undefined) return undefined;
+      const binding = timerBindings.get(path);
+      if (binding !== undefined) return binding;
+      const dot = path.indexOf('.');
+      if (dot !== -1 && timerNamespaces.has(path.slice(0, dot))) {
+        const member = path.slice(dot + 1);
+        if (TIMER_SCHEDULE_NAMES.has(member)) return 'schedule';
+        if (TIMER_CLEAR_NAMES.has(member)) return 'clear';
+      }
+      return GLOBAL_TIMER_CALLEES.get(path);
+    };
+
     let timers = 0; let clears = 0;
-    walkAst(context.file.sourceFile as unknown as Node, (node) => {
-      const call = getCallInfo(node);
-      const name = call?.calleeName;
-      if (name === 'setInterval' || name === 'setTimeout') timers += 1;
-      if (name === 'clearInterval' || name === 'clearTimeout') clears += 1;
+    walkAst(root, (node) => {
+      if (node.kind !== SyntaxKind.CallExpression) return;
+      const kind = kindOfCallee(getCallInfo(node)?.calleePath);
+      if (kind === 'schedule') timers += 1;
+      else if (kind === 'clear') clears += 1;
     });
     if (timers > 0 && clears === 0) {
       context.report({ message: 'Timer scheduled but no clearInterval/clearTimeout found in this file.', line: 1, column: 1, confidence: 'low', recommendation: 'Clear timers on teardown to avoid leaks.' });

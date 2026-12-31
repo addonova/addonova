@@ -20,7 +20,7 @@ Built-in rules for `addonova audit`. Rule IDs are stable.
 | `no-insecure-random` | warning | `Math.random()` for sensitive values |
 | `no-sensitive-data-logging` | warning | Logging passwords/tokens/cookies |
 | `no-unsafe-url-scheme` | error | `javascript:` / `data:text/html` URLs |
-| `no-insecure-http` | warning | Plain `http://` (localhost allowed) |
+| `no-insecure-http` | warning | Plain `http://` (localhost and standard namespace URIs allowed) |
 | `no-unsafe-postmessage` | warning | `postMessage(..., "*")` |
 
 ## Browser extension

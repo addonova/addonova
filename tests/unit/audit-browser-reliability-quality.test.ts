@@ -152,4 +152,105 @@ describe('audit reliability/quality/performance rules', () => {
     const got = ids(result);
     expect(got).toContain('no-expensive-work-in-loop');
   });
+
+  const timerWarnings = (result: ReturnType<typeof runAudit>) =>
+    result.report.diagnostics.filter((d) => d.ruleId === 'no-missing-timer-cleanup');
+
+  it('does not report missing timer cleanup for import-only files', () => {
+    const sources = [
+      'import { action, runtime, storage } from "@addonova/browser";\nexport const apis = [action, runtime, storage];',
+      'import { browser } from "@addonova/browser";',
+      'import "@addonova/browser";',
+      'import browser from "@addonova/browser";\nimport type { Browser } from "@addonova/browser";',
+      'import * as browser from "@addonova/browser";',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/entry.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result)).toEqual([]);
+    }
+  });
+
+  it('does not report missing timer cleanup for timer API imports without invocation', () => {
+    const sources = [
+      'import { setTimeout, setInterval, clearTimeout, clearInterval } from "node:timers";\nexport { setTimeout };',
+      'import { setTimeout as delay, clearTimeout as cancel } from "timers";\nconst refs = [delay, cancel];',
+      'import * as timers from "node:timers";\nconsole.log(timers);',
+      'import { setTimeout } from "@addonova/browser";\nconst handle = setTimeout;',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/imports.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result)).toEqual([]);
+    }
+  });
+
+  it('reports genuine setTimeout without cleanup with unchanged diagnostic metadata', () => {
+    const result = auditSource(
+      'src/timeout.ts',
+      'setTimeout(() => tick(), 1000);',
+      { categories: ['reliability'] },
+    );
+    const warnings = timerWarnings(result);
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      ruleId: 'no-missing-timer-cleanup',
+      severity: 'warning',
+      confidence: 'low',
+      line: 1,
+      column: 1,
+      message: 'Timer scheduled but no clearInterval/clearTimeout found in this file.',
+      recommendation: 'Clear timers on teardown to avoid leaks.',
+    });
+  });
+
+  it('reports genuine setInterval without cleanup and supported timer scheduling aliases', () => {
+    const sources = [
+      'setInterval(() => tick(), 1000);',
+      'window.setTimeout(tick, 1000);',
+      'globalThis.setInterval(tick, 1000);',
+      'self.setInterval(tick, 1000);',
+      'window["setTimeout"](tick, 1000);',
+      'import { setTimeout as delay } from "node:timers";\ndelay(tick, 50);',
+      'import { setInterval as repeat } from "timers";\nrepeat(tick, 50);',
+      'import * as timers from "timers";\ntimers.setInterval(tick, 50);',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/timers.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result).length).toBe(1);
+    }
+  });
+
+  it('does not report timers with appropriate cleanup or cleanup aliases', () => {
+    const sources = [
+      'const id = setTimeout(tick, 100); clearTimeout(id);',
+      'const id = setInterval(tick, 100); clearInterval(id);',
+      'const id = window.setTimeout(tick, 100); window.clearTimeout(id);',
+      'const id = globalThis.setInterval(tick, 100); globalThis.clearInterval(id);',
+      'const id = self.setTimeout(tick, 100); self.clearTimeout(id);',
+      'const id = window["setInterval"](tick, 100); window["clearInterval"](id);',
+      'import { setTimeout as delay, clearTimeout as cancel } from "node:timers";\nconst id = delay(tick, 100);\ncancel(id);',
+      'import * as timers from "timers";\nconst id = timers.setInterval(tick, 100);\ntimers.clearInterval(id);',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/cleanup.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result)).toEqual([]);
+    }
+  });
+
+  it('does not report unrelated timer references, methods, strings, or non-timer APIs', () => {
+    const sources = [
+      'chrome.alarms.create("sync", { periodInMinutes: 5 });\nrequestAnimationFrame(step);',
+      'scheduler.setTimeout(tick, 100);\nqueue.setInterval(tick, 100);',
+      'const label = "setTimeout(() => {}, 100)";\n// setInterval(tick, 100)\nconst fn = clearTimeout;',
+      'clearTimeout(existingId);\nclearInterval(otherId);',
+    ];
+    for (const source of sources) {
+      const result = auditSource('src/unrelated.ts', source, { categories: ['reliability'] });
+      expect(ids(result)).not.toContain('parse-error');
+      expect(timerWarnings(result)).toEqual([]);
+    }
+  });
 });

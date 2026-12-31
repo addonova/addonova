@@ -11,6 +11,14 @@ import type { AuditRule } from '../../types.ts';
 
 const DANGEROUS_SCHEME = /^\s*(?:(?:javascript|vbscript)\s*:|data\s*:\s*text\/html)/i;
 const ALLOWED_HTTP_HOSTS = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(?::\d+)?(?:[/?#]|$)/i;
+const STANDARD_NAMESPACE_URIS = new Set([
+  'http://www.w3.org/2000/svg',
+  'http://www.w3.org/1999/xhtml',
+  'http://www.w3.org/1999/xlink',
+  'http://www.w3.org/2000/xmlns/',
+  'http://www.w3.org/XML/1998/namespace',
+  'http://www.w3.org/1998/Math/MathML',
+]);
 
 export const noUnsafeUrlSchemeRule: AuditRule = {
   meta: {
@@ -44,6 +52,47 @@ export const noUnsafeUrlSchemeRule: AuditRule = {
   },
 };
 
+function isXmlnsName(node: Node | undefined): boolean {
+  if (getStringValue(node) === 'xmlns') {
+    return true;
+  }
+  if (node?.kind === SyntaxKind.JsxNamespacedName) {
+    return getStringValue((node as Node & { namespace?: Node }).namespace) === 'xmlns';
+  }
+  return false;
+}
+
+function isNamespaceContext(node: Node): boolean {
+  const parent = node.parent;
+  if (parent === undefined) {
+    return false;
+  }
+
+  if (parent.kind === SyntaxKind.JsxAttribute) {
+    return isXmlnsName((parent as Node & { name?: Node }).name);
+  }
+
+  const call = getCallInfo(parent);
+  if (call === undefined) {
+    return false;
+  }
+  const index = call.arguments.indexOf(node);
+  if (index === -1) {
+    return false;
+  }
+
+  if (call.calleeName === 'createElementNS' || call.calleeName === 'setAttributeNS') {
+    return index === 0;
+  }
+
+  if (call.calleeName === 'setAttribute' && index === 1) {
+    const attribute = getStringValue(call.arguments[0]);
+    return attribute === 'xmlns' || attribute?.startsWith('xmlns:') === true;
+  }
+
+  return false;
+}
+
 export const noInsecureHttpRule: AuditRule = {
   meta: {
     id: 'no-insecure-http',
@@ -64,6 +113,9 @@ export const noInsecureHttpRule: AuditRule = {
       }
       const value = (node as Node & { text?: string }).text ?? '';
       if (!/^http:\/\//i.test(value) || ALLOWED_HTTP_HOSTS.test(value)) {
+        return;
+      }
+      if (STANDARD_NAMESPACE_URIS.has(value) || isNamespaceContext(node)) {
         return;
       }
       context.report({
