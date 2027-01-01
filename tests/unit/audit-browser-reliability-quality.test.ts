@@ -145,6 +145,112 @@ describe('audit reliability/quality/performance rules', () => {
     expect(got).not.toContain('no-debug-console');
   });
 
+  const ruleDiagnostics = (result: ReturnType<typeof runAudit>, ruleId: string) =>
+    result.report.diagnostics.filter((d) => !d.suppressed && d.ruleId === ruleId);
+
+  it('does not flag $-prefixed variables used directly or inside callbacks', () => {
+    const result = auditSource('src/popup.js', `
+const $ = (selector) => document.querySelector(selector);
+function setup() {
+  const run = (fn) => fn();
+  run(() => $('#volume'));
+}
+    `, { categories: ['quality'] });
+    expect(ruleDiagnostics(result, 'no-unused-variable')).toEqual([]);
+  });
+
+  it('reports genuinely unused $-prefixed variables at the declaration identifier', () => {
+    const result = auditSource('src/popup.js', `const $ = (selector) => selector;\n`, {
+      categories: ['quality'],
+    });
+    const warnings = ruleDiagnostics(result, 'no-unused-variable');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      ruleId: 'no-unused-variable',
+      line: 1,
+      column: 7,
+      message: 'Variable "$" is declared but never used.',
+      confidence: 'low',
+    });
+  });
+
+  it('resolves closures, nested blocks, and shadowing without cross-scope false usage', () => {
+    const result = auditSource('src/scope.js', `
+const outer = 1;
+const unused = 3;
+function register(fn) { fn(); }
+register(() => {
+  const inner = outer;
+  console.log(inner);
+});
+function shadow() {
+  const outer = 2;
+  return outer;
+}
+{
+  const unused = 4;
+  console.log(unused);
+}
+    `, { categories: ['quality'] });
+    const warnings = ruleDiagnostics(result, 'no-unused-variable');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      line: 3,
+      column: 7,
+      message: 'Variable "unused" is declared but never used.',
+    });
+  });
+
+  it('reports unused variables in nested function scopes', () => {
+    const result = auditSource('src/nested.js', `
+function f() {
+  const localUnused = 1;
+  return 2;
+}
+f();
+    `, { categories: ['quality'] });
+    const warnings = ruleDiagnostics(result, 'no-unused-variable');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      line: 3,
+      column: 9,
+      message: 'Variable "localUnused" is declared but never used.',
+    });
+  });
+
+  it('tracks imports across aliases, namespaces, exports, $-prefixed names, and type-only specifiers', () => {
+    const result = auditSource('src/imports.js', `
+import $, { alpha as beta, type OnlyType } from './lib.js';
+import * as ns from './ns.js';
+import { unusedThing } from './unused.js';
+export { beta };
+console.log($('#x'), ns.value);
+    `, { categories: ['quality'] });
+    const warnings = ruleDiagnostics(result, 'no-unused-import');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      line: 4,
+      column: 10,
+      message: 'Imported "unusedThing" is never used.',
+    });
+    expect(ruleDiagnostics(result, 'no-unused-variable')).toEqual([]);
+  });
+
+  it('reports unused destructured bindings at their local name without counting property names', () => {
+    const result = auditSource('src/destructuring.js', `
+const { keep, skip: alias = fallback, [computed]: keyed, ...rest } = source;
+console.log(keep, alias, keyed, rest, fallback, computed);
+const { unusedProp: unusedLocal } = source;
+    `, { categories: ['quality'] });
+    const warnings = ruleDiagnostics(result, 'no-unused-variable');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0]).toMatchObject({
+      line: 4,
+      column: 21,
+      message: 'Variable "unusedLocal" is declared but never used.',
+    });
+  });
+
   it('detects expensive work in loop (heuristic)', () => {
     const result = auditSource('src/a.js', `
       for (const item of items) { JSON.parse(item); }

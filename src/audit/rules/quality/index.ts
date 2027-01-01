@@ -3,27 +3,11 @@ import type { Node } from 'typescript/ast';
 
 import {
   getCallInfo,
-  getIdentifierName,
   getNodeLocation,
   walkAst,
 } from '../../parser/ast-utils.ts';
+import { analyzeScope } from '../../parser/scope-analysis.ts';
 import type { AuditRule } from '../../types.ts';
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function countIdentifier(text: string, name: string): number {
-  const re = new RegExp('\\b' + escapeRegExp(name) + '\\b', 'g');
-  let count = 0;
-  while (re.exec(text) !== null) {
-    count += 1;
-    if (count > 1) {
-      return count;
-    }
-  }
-  return count;
-}
 
 function isExportedVariableDeclaration(node: Node): boolean {
   const declarationList = node.parent;
@@ -38,11 +22,6 @@ function isExportedVariableDeclaration(node: Node): boolean {
   return modifiers.some((modifier) => modifier.kind === SyntaxKind.ExportKeyword);
 }
 
-function isTypeOnlyImport(node: Node): boolean {
-  const clause = (node as Node & { importClause?: Node & { isTypeOnly?: boolean } }).importClause;
-  return clause?.isTypeOnly === true;
-}
-
 export const noUnusedImportRule: AuditRule = {
   meta: {
     id: 'no-unused-import',
@@ -53,44 +32,17 @@ export const noUnusedImportRule: AuditRule = {
     recommendation: 'Remove unused imports.',
   },
   check(context) {
-    const root = context.file.sourceFile as unknown as Node;
-    const text = context.file.text;
-    const imports: { name: string; node: Node }[] = [];
-    walkAst(root, (node) => {
-      if (node.kind !== SyntaxKind.ImportDeclaration) return;
-      if (isTypeOnlyImport(node)) return;
-      const clause = (node as Node & { importClause?: Node }).importClause as
-        | (Node & { name?: Node; namedBindings?: Node; isTypeOnly?: boolean })
-        | undefined;
-      if (clause?.name) {
-        const n = getIdentifierName(clause.name);
-        if (n) imports.push({ name: n, node: clause.name });
+    const analysis = analyzeScope(context.file);
+    for (const binding of analysis.bindings) {
+      if (binding.kind !== 'import' || binding.isTypeOnly || analysis.isUsed(binding)) {
+        continue;
       }
-      const bindings = clause?.namedBindings as
-        | (Node & { elements?: readonly Node[]; name?: Node })
-        | undefined;
-      if (bindings?.elements) {
-        for (const el of bindings.elements) {
-          const element = el as Node & { name: Node; isTypeOnly?: boolean };
-          if (element.isTypeOnly === true) continue;
-          const n = getIdentifierName(element.name);
-          if (n) imports.push({ name: n, node: element.name });
-        }
-      }
-      if (bindings && bindings.kind === SyntaxKind.NamespaceImport) {
-        const n = getIdentifierName((bindings as Node & { name: Node }).name);
-        if (n) imports.push({ name: n, node: bindings });
-      }
-    });
-    for (const imp of imports) {
-      if (countIdentifier(text, imp.name) <= 1) {
-        context.report({
-          message: `Imported "${imp.name}" is never used.`,
-          node: imp.node,
-          ...getNodeLocation(context.file, imp.node),
-          confidence: 'low',
-        });
-      }
+      context.report({
+        message: `Imported "${binding.name}" is never used.`,
+        node: binding.nameNode,
+        ...getNodeLocation(context.file, binding.nameNode),
+        confidence: 'low',
+      });
     }
   },
 };
@@ -105,27 +57,20 @@ export const noUnusedVariableRule: AuditRule = {
     recommendation: 'Remove the variable or use it.',
   },
   check(context) {
-    const root = context.file.sourceFile as unknown as Node;
-    const text = context.file.text;
-    const vars: { name: string; node: Node }[] = [];
-    walkAst(root, (node) => {
-      if (node.kind !== SyntaxKind.VariableDeclaration) return;
-      if (isExportedVariableDeclaration(node)) return;
-      const decl = node as Node & { name: Node };
-      if (decl.name.kind !== SyntaxKind.Identifier) return;
-      const name = getIdentifierName(decl.name);
-      if (!name || name.startsWith('_')) return;
-      vars.push({ name, node: decl.name });
-    });
-    for (const v of vars) {
-      if (countIdentifier(text, v.name) <= 1) {
-        context.report({
-          message: `Variable "${v.name}" is declared but never used.`,
-          node: v.node,
-          ...getNodeLocation(context.file, v.node),
-          confidence: 'low',
-        });
+    const analysis = analyzeScope(context.file);
+    for (const binding of analysis.bindings) {
+      if (binding.kind !== 'variable' || analysis.isUsed(binding)) {
+        continue;
       }
+      if (binding.name.startsWith('_') || isExportedVariableDeclaration(binding.nameNode)) {
+        continue;
+      }
+      context.report({
+        message: `Variable "${binding.name}" is declared but never used.`,
+        node: binding.nameNode,
+        ...getNodeLocation(context.file, binding.nameNode),
+        confidence: 'low',
+      });
     }
   },
 };
