@@ -5,6 +5,20 @@ All notable changes to `addonova` are documented here.
 
 ## [Unreleased]
 
+## [1.3.4] - 2027-01-01
+
+### Fixed
+
+- `no-unused-import` and `no-unused-variable` now resolve usage through lexical
+  scope analysis instead of counting identifier text across the file. References
+  in closures/callbacks, import aliases and namespaces, re-exports, and shorthand
+  properties mark the resolved binding as used, while property names,
+  non-computed object keys, comments, strings, and shadowed inner variables no
+  longer hide unused declarations.
+- `no-unused-variable` now reports unused destructured bindings at their local
+  name, and both rules handle `$` and `$`-prefixed identifiers (such as `$`)
+  that word-boundary text matching previously failed to count.
+
 ## [1.3.3] - 2026-12-31
 
 ### Fixed
